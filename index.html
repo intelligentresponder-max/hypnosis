@@ -467,6 +467,9 @@ function render(){
       btn.addEventListener("click", () => {
         block.classList.toggle("open");
         btn.textContent = block.classList.contains("open") ? "Script ausblenden" : s.label;
+        if (card.classList.contains("open")) {
+          body.style.maxHeight = body.scrollHeight + "px";
+        }
       });
       inner.appendChild(btn);
       inner.appendChild(block);
