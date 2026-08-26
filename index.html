@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Professional Hypnosis Online · Interaktive Session-Checkliste</title>
+<meta name="description" content="Interaktives Live-Protokoll für Fernhypnose-Sitzungen. 7 Phasen, abhakbar, mit Sprech-Scripten. Läuft lokal im Browser, keine Speicherung auf einem Server.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://intelligentresponder-max.github.io/hypnosis/index.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Professional Hypnosis Online · Session-Checkliste">
+<meta property="og:description" content="Interaktives Live-Protokoll für Fernhypnose-Sitzungen — 7 Phasen, abhakbar.">
+<meta property="og:site_name" content="hypnosis">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%231B2845'/%3E%3Cpath d='M50,50 m0,-4 a4,4 0 1,1 -4,4 a8,8 0 1,1 8,8 a12,12 0 1,1 -12,-12 a16,16 0 1,1 16,16 a20,20 0 1,1 -20,-20' fill='none' stroke='%23D4A574' stroke-width='2'/%3E%3C/svg%3E" type="image/svg+xml">
+
+<style>
+/* ============================================================
+   PROFESSIONAL HYPNOSIS ONLINE — Design-System
+   Eigene, lokale Kopie im Stil von mindful7777 ("Hybrid":
+   Hell + Gold-Akzent + dezentes Cyan-Glow). Bewusst nicht auf
+   die mindful7777-style.css verlinkt (siehe Entscheidung im
+   README) — dieses Repo bleibt eigenständig lauffähig.
+   Playfair (Headlines) · DM Mono (Akzente) · DM Sans (Body)
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:        #F7F4EE;
+  --surface:   #FFFFFF;
+  --ink:       #1B2845;
+  --ink-soft:  #54616e;
+  --line:      rgba(27,40,69,.14);
+  --gold:      #D4A574;
+  --gold-deep: #b9854f;
+  --cyan:      #7ee8fa;
+  --cyan-deep: #3FB6A8;
+  --ok:        #3f9d6c;
+  --serif: "Playfair Display", Georgia, serif;
+  --sans:  "DM Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --mono:  "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --glow-gold: 0 0 0 1px rgba(212,165,116,.35), 0 8px 30px -12px rgba(212,165,116,.5);
+  --shadow-card: 0 18px 40px -28px rgba(27,40,69,.5);
+  --radius: 16px;
+  --radius-lg: 22px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+  padding-bottom:80px;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(60vw 60vw at 85% -10%, rgba(212,165,116,.10), transparent 60%),
+    radial-gradient(50vw 50vw at -10% 110%, rgba(126,232,250,.08), transparent 60%);
+}
+
+h1,h2,h3{font-family:var(--serif);color:var(--ink);line-height:1.15;font-weight:700}
+h1{font-size:clamp(1.9rem,6vw,3rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(1.3rem,3.2vw,1.7rem)}
+h3{font-size:1.06rem}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);font-weight:500}
+.mono{font-family:var(--mono)}
+a{color:var(--gold-deep)}
+
+/* Topbar */
+.bar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:12px clamp(16px,5vw,40px);
+  background:rgba(27,40,69,.97);backdrop-filter:blur(8px);
+  color:var(--bg);
+}
+.brand{font-family:var(--serif);font-weight:800;letter-spacing:.02em;font-size:1rem;white-space:nowrap}
+.brand b{color:var(--gold)}
+.bar-progress{flex:1;height:6px;border-radius:99px;background:rgba(247,244,238,.14);overflow:hidden}
+.bar-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:width .35s ease}
+.bar-pct{font-family:var(--mono);font-size:.76rem;color:var(--gold);white-space:nowrap;min-width:3.6em;text-align:right}
+
+.container{max-width:760px;margin:0 auto;padding:0 clamp(16px,5vw,40px)}
+
+.hero{padding:clamp(34px,7vw,56px) clamp(16px,5vw,40px) clamp(20px,4vw,32px);max-width:780px;margin:0 auto}
+.hero .sub{margin-top:14px;font-size:clamp(1rem,2.2vw,1.12rem);max-width:62ch;color:var(--ink-soft)}
+.tagline{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;color:var(--gold-deep);margin-top:14px}
+
+.safety-banner{
+  display:flex;gap:12px;align-items:flex-start;
+  background:#FBF3E4;border:1px solid rgba(212,165,116,.45);border-radius:var(--radius);
+  padding:16px 18px;margin-top:22px;font-size:.92rem;color:var(--ink-soft)
+}
+.safety-banner b{color:var(--ink)}
+
+/* Toolbar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.btn{
+  font-family:var(--sans);font-weight:700;font-size:.86rem;letter-spacing:.01em;
+  text-decoration:none;cursor:pointer;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);
+  padding:10px 18px;border-radius:999px;transition:.18s;
+}
+.btn:hover{border-color:var(--gold);color:var(--gold-deep)}
+.btn-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-primary:hover{background:var(--gold);color:var(--ink);border-color:var(--gold);box-shadow:var(--glow-gold)}
+.btn-danger{color:#a4443b}
+.btn-danger:hover{border-color:#a4443b;color:#a4443b}
+
+/* Phasen */
+.phases{margin-top:28px;display:flex;flex-direction:column;gap:14px}
+.phase-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);overflow:hidden;
+}
+.phase-head{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  padding:18px 20px;background:transparent;border:0;cursor:pointer;font:inherit;color:inherit;
+}
+.phase-num{
+  font-family:var(--mono);font-size:.82rem;color:var(--gold-deep);
+  width:2.4em;height:2.4em;border-radius:50%;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:var(--bg);
+}
+.phase-card.done .phase-num{background:var(--ok);border-color:var(--ok);color:#fff}
+.phase-headtext{flex:1;min-width:0}
+.phase-headtext h2{font-size:1.06rem;margin:0}
+.phase-headtext .phase-meta{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);margin-top:2px}
+.phase-chevron{font-size:1.1rem;color:var(--gold-deep);transition:transform .25s ease;flex-shrink:0}
+.phase-card.open .phase-chevron{transform:rotate(180deg)}
+
+.phase-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.phase-card.open .phase-body{max-height:none}
+.phase-inner{padding:0 20px 22px}
+.phase-intro{font-style:italic;color:var(--ink-soft);border-left:3px solid var(--gold);padding-left:14px;margin-bottom:16px;font-size:.94rem}
+
+.checklist{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.check-item{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--bg);border:1px solid var(--line);border-radius:12px;
+  padding:11px 13px;cursor:pointer;transition:.15s;
+}
+.check-item:hover{border-color:var(--gold)}
+.check-item input{margin-top:3px;accent-color:var(--gold-deep);width:17px;height:17px;flex-shrink:0}
+.check-item .ci-text{font-size:.93rem}
+.check-item .ci-text b{display:block;margin-bottom:2px}
+.check-item.checked{border-color:var(--ok);background:#F2F8F4}
+.check-item.checked .ci-text{color:var(--ink-soft)}
+.check-item.checked .ci-text b{text-decoration:line-through;text-decoration-color:var(--ok)}
+
+.script-toggle{
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.04em;
+  color:var(--gold-deep);background:none;border:1px dashed var(--gold);
+  border-radius:999px;padding:6px 14px;cursor:pointer;margin:6px 0;
+}
+.script-toggle:hover{background:#FBF3E4}
+.script-block{
+  display:none;background:var(--ink);color:var(--bg);border-radius:var(--radius);
+  padding:16px 18px;margin:8px 0 4px;font-size:.92rem;line-height:1.65;
+}
+.script-block.open{display:block}
+.script-block em{color:var(--gold);font-style:italic}
+.script-block .script-note{
+  display:block;margin-top:10px;font-family:var(--mono);font-size:.72rem;
+  color:var(--cyan);letter-spacing:.03em;
+}
+.script-block p + p{margin-top:10px}
+
+.info-box{
+  background:#EEF6F5;border:1px solid rgba(63,182,168,.35);border-radius:var(--radius);
+  padding:14px 16px;font-size:.9rem;color:var(--ink-soft);margin:10px 0;
+}
+.info-box b{color:var(--ink)}
+
+.divider-glow{height:1px;border:0;margin:10px 0 16px;background:linear-gradient(90deg,transparent,var(--gold),var(--cyan),transparent);opacity:.6}
+
+footer{max-width:760px;margin:40px auto 0;padding:0 clamp(16px,5vw,40px);color:var(--ink-soft);font-size:.82rem}
+footer .divider-glow{margin-bottom:16px}
+
+.reveal{opacity:0;transform:translateY(10px)}
+.reveal.in{animation:floatUp .5s ease both}
+@keyframes floatUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">professional<b>hypnosis</b></div>
+  <div class="bar-progress" role="progressbar" aria-label="Sitzungsfortschritt" aria-valuemin="0" aria-valuemax="100" id="barProgressWrap">
+    <div class="bar-progress-fill" id="barProgressFill"></div>
+  </div>
+  <div class="bar-pct" id="barPct">0%</div>
+</div>
+
+<header class="hero">
+  <p class="eyebrow">Interaktives Live-Protokoll</p>
+  <h1>Professional Hypnosis Online</h1>
+  <p class="sub">Die interaktive Session-Checkliste zu deinem wissenschaftlichen Blueprint für Fernhypnose. Hake jeden Schritt live während der Sitzung ab, klapp bei Bedarf das passende Sprech-Script auf. Dein Fortschritt bleibt nur in diesem Browser gespeichert — nirgendwo sonst.</p>
+  <div class="tagline">7 Phasen · vom Sicherheits-Setup bis zur sicheren Ausleitung</div>
+
+  <div class="safety-banner">
+    <span aria-hidden="true">⚠️</span>
+    <div><b>Vor jeder Sitzung:</b> Diese Checkliste ersetzt keine Ausbildung und keine medizinische Abklärung. Fernhypnose nur mit informierter Einwilligung des Klienten, niemals bei akuten psychischen Krisen, Epilepsie-Risiko oder unter Substanzeinfluss. Phase 1 (Sicherheits-Setup) ist verpflichtend und wird nicht übersprungen.</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnExpandAll" type="button">Alle Phasen aufklappen</button>
+    <button class="btn" id="btnCollapseAll" type="button">Alle einklappen</button>
+    <button class="btn btn-danger" id="btnReset" type="button">Neue Sitzung / zurücksetzen</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="phases" id="phases"></div>
+</main>
+
+<footer>
+  <hr class="divider-glow">
+  <p>Professional Hypnosis Online · Interaktive Version des Sitzungsprotokolls · Fortschritt wird ausschließlich lokal in diesem Browser gespeichert (localStorage), es gibt keine Server-Speicherung und keine Übertragung an Dritte.</p>
+</footer>
+
+<script>
+/* ============================================================
+   Datenmodell: 7 Phasen, jede mit Intro, Checklist-Items und
+   optionalen Sprech-Scripten / Info-Boxen. Alles aus dem
+   Original-Blueprint übernommen, nur strukturiert.
+   ============================================================ */
+const PHASES = [
+  {
+    id: "p1",
+    title: "Das Sicherheits-Setup",
+    meta: "Präliminarien",
+    intro: "Bevor wir überhaupt an Trance denken, müssen wir den Raum absolut sicher machen. Da du nicht physisch im Raum bist, bist du auf die Kooperation deines Gegenübers angewiesen.",
+    items: [
+      { id:"p1i1", label:"Kaugummi-Verbot (Aspirationsschutz)", detail:"Bei plötzlichem Tonusverlust oder Schock-Induktion setzt der Schluckreflex aus — akutes Erstickungsrisiko." },
+      { id:"p1i2", label:"Ablenkungsfreie Zone", detail:"Handy stumm, niemand betritt den Raum, ungeteilte Aufmerksamkeit sicherstellen." },
+      { id:"p1i3", label:"Ergonomische Sitzposition (Sturzprävention)", detail:"Sessel oder Stuhl mit Armlehnen, Körper stabil und sicher gestützt." }
+    ],
+    scripts: [
+      { label:"Script anzeigen", html:`<p><em>„Bevor wir starten, tu mir bitte einen Gefallen: Falls du noch ein Kaugummi, Bonbon oder ähnliches im Mund hast, spuck das bitte jetzt aus. Sicherheit geht vor.“</em></p>
+      <p><em>„Schalte bitte dein Handy komplett stumm und sorge dafür, dass in den nächsten Minuten niemand den Raum betritt. Wir brauchen deine ungeteilte Aufmerksamkeit.“</em></p>
+      <p><em>„Setz dich bitte ganz bequem hin. Am besten auf einen Sessel oder einen Stuhl mit Armlehnen, sodass dein Körper absolut stabil und sicher gestützt ist, selbst wenn du dich gleich vollkommen entspannst. Du musst absolut sicher sitzen.“</em></p>` }
+    ]
+  },
+  {
+    id: "p2",
+    title: "Der Suggestibilitätstest",
+    meta: "Magnetische Finger",
+    intro: "Dieses Warm-up ist der Proof-of-Concept: Deine Worte lösen eine direkte körperliche Reaktion aus. Das baut den kritischen Faktor im Bewusstsein ab.",
+    items: [
+      { id:"p2i1", label:"Hände verschränken lassen", detail:"Hände fest ineinandergreifen." },
+      { id:"p2i2", label:"Zeigefinger strecken", detail:"Parallel nach oben, ca. 2–3 cm Spalt dazwischen." },
+      { id:"p2i3", label:"Blick fixieren", detail:"Starr auf den Zwischenraum gerichtet." }
+    ],
+    scripts: [
+      { label:"Script anzeigen", html:`<p><em>„Verschränke jetzt deine Hände fest ineinander … genau so. Strecke nun deine beiden Zeigefinger gerade nach oben, sodass sie sich fast berühren, aber ein winziger Spalt dazwischen bleibt. Perfekt.“</em></p>
+      <p><em>„Richte deinen Blick jetzt starr auf diesen Zwischenraum zwischen deinen Fingerspitzen. Lass deine Augen nicht mehr los. Während du dorthin blickst, stell dir vor, an deinen Fingerspitzen befinden sich zwei extrem starke Magnete … zwei unendlich starke Nord- und Südpole, die sich unaufhaltsam anziehen.“</em></p>
+      <p><em>„Spüre, wie die Magnete zu arbeiten beginnen. Mit jedem Atemzug zieht es deine Finger näher und näher zusammen. Es gibt nichts, was du dagegen tun musst. Sie ziehen sich einfach an … immer näher … bis sie sich berühren … jetzt.“</em></p>` }
+    ],
+    info: `<b>Interaktive Entscheidung:</b> Ziehen sich die Finger sofort zusammen → weiter zu Phase 3. Bewegen sie sich nur langsam oder gar nicht → mehr Druck aufbauen („Stell dir vor, ich wickle ein starkes Gummiband um deine Finger …“) und erst fortfahren, wenn sie sich berühren.`
+  },
+  {
+    id: "p3",
+    title: "Die Schock-Induktion",
+    meta: "Stretch-Sleep & Fliege",
+    intro: "Musterunterbrechung: Statt langsamer Entspannung erzeugen wir kurze körperliche Anspannung, gefolgt von einem blitzartigen Reset.",
+    items: [
+      { id:"p3i1", label:"Fliege · Stufe 1 — Kopfhaut", detail:"Feines, kitzelndes Gefühl auf der Kopfhaut." },
+      { id:"p3i2", label:"Fliege · Stufe 2 — Arm", detail:"Leichtes, warmes Jucken, das sich auf dem Arm ausbreitet." },
+      { id:"p3i3", label:"Fliege · Stufe 3 — Beine", detail:"Intensives, warmes Prickeln, Beine schwer und unbeweglich." }
+    ],
+    scripts: [
+      { label:"Schock-Element anzeigen", html:`<p><em>„Schau jetzt nach oben an die Decke … fixiere einen Punkt direkt über dir. Atme tief ein und strecke dich jetzt ganz, ganz tief durch. Spüre die Anspannung in deinem gesamten Körper … mach dich ganz lang … streck dich … noch ein Stück …“</em></p>
+      <p class="script-note">Plötzlicher, lauter, bestimmter Befehl im Moment der maximalen Streckung:</p>
+      <p><em>„SCHLAF … UND ENTSPANN DICH!“</em></p>
+      <p><em>„Lass alles komplett los. Lass deinen Kopf hängen, lass deine Schultern fallen. Sinke tief, tief in deinen sicheren Sessel hinein. Jedes Geräusch um dich herum bringt dich nur noch tiefer in diesen wunderschönen, entspannten Zustand.“</em></p>` },
+      { label:"Fliegen-Metapher anzeigen", html:`<p><em>„Und während du da so tief entspannt sitzt, nimm wahr, wie sich eine winzige, sanfte Fliege auf deine Haare am Kopf setzt … Spüre das ganz feine, kitzelnde Gefühl auf deiner Kopfhaut …“</em></p>
+      <p><em>„Jetzt wandert diese Fliege langsam deinen Arm hinunter … und hinterlässt ein leichtes, warmes Jucken auf deiner Haut … Spüre, wie sich dieses Jucken auf deinem Arm ausbreitet …“</em></p>
+      <p><em>„Und jetzt springt der Reiz direkt hinunter auf deine Beine … ein intensives, warmes Prickeln, das deine Beine komplett schwer und unbeweglich macht … Du bist vollkommen im Hier und Jetzt, tief in diesem Trance-Zustand …“</em></p>` }
+    ]
+  },
+  {
+    id: "p4",
+    title: "Somatische Blockaden",
+    meta: "Freeze & Melt",
+    intro: "Stabilisierung der Trance durch das Wechselspiel aus Erstarrung (Katalepsie) und Entspannung (Fraktionierung).",
+    items: [
+      { id:"p4i1", label:"Freeze (Power-Pose) ausgelöst", detail:"Auf Klatschen: Pose einfrieren, absolute Starre in den Muskeln." },
+      { id:"p4i2", label:"Melt (Entlastung) ausgelöst", detail:"Muskeln schmelzen lassen, tief in den Sessel sinken." },
+      { id:"p4i3", label:"Wand-Haftung durchgeführt", detail:"Hand an die Wand, Klebe-Suggestion, mit Fingerschnippen aufgelöst." }
+    ],
+    scripts: [
+      { label:"Freeze/Melt-Script anzeigen", html:`<p><em>„Atme tief ein. Wenn ich gleich in die Hände klatsche, nimmst du blitzschnell die Pose eines Bodybuilders ein und frierst komplett ein! 3 … 2 … 1 … (Klatschen) FREEZE! Spüre die absolute Starre in deinen Muskeln. Du bist hart wie Stein. Jede Faser deines Körpers ist eingefroren.“</em></p>
+      <p><em>„Und … MELT! Lass die Muskeln wieder schmelzen. Lass dich wieder tief in den Sessel sinken. Völlig weich und entspannt.“</em></p>` },
+      { label:"Wand-Haftungs-Script anzeigen", html:`<p><em>„Strecke jetzt deine rechte Hand nach hinten aus und lege sie flach an die Wand hinter dir … genau so.“</em></p>
+      <p><em>„Stell dir vor, aus der Wand fließt flüssiger Sekundenkleber … extrem starker Gorilla-Glue … direkt in deine Handfläche hinein. Er härtet in Sekundenschnelle aus. Deine Hand verschmilzt völlig mit der Wand.“</em></p>
+      <p><em>„Je mehr du versuchst, deine Hand von der Wand zu lösen, desto fester klebt sie. Probier es aus … merkst du, wie unmöglich es ist? Sie klebt absolut fest.“</em></p>
+      <p class="script-note">Fingerschnippen vor dem Mikrofon 🔊</p>
+      <p><em>„Und mit diesem Schnippen … löst sich der Kleber sofort auf. Deine Hand wird wieder völlig frei und gleitet entspannt zurück auf deinen Schoß.“</em></p>` }
+    ]
+  },
+  {
+    id: "p5",
+    title: "Kognitive Blockaden",
+    meta: "Amnesie & Identitäts-Overlay",
+    intro: "Höchste Stufe der hypnotischen Architektur: temporäre Deaktivierung des logischen Denkens und Aufspielen einer neuen Identität.",
+    items: [
+      { id:"p5i1", label:"Zahlen-Amnesie durchgeführt", detail:"4 und 5 von der inneren Tafel gewischt, gemeinsam gezählt." },
+      { id:"p5i2", label:"Identitäts-Overlay durchgeführt", detail:"Eigener Name verblasst, neue Identität aufgebaut." },
+      { id:"p5i3", label:"Double-Bind-Check bestätigt", detail:"Klient antwortet stimmig als neue Identität." }
+    ],
+    scripts: [
+      { label:"Zahlen-Amnesie-Script anzeigen", html:`<p><em>„Stell dir vor deinem inneren Auge eine Tafel vor. Auf dieser Tafel stehen die Zahlen 1, 2, 3, 4 und 5.“</em></p>
+      <p><em>„Nimm jetzt einen Schwamm und wische die Zahlen 4 und 5 komplett weg. Sie verblassen … sie lösen sich in Luft auf. Die Zahlen sind weg. Es gibt sie in deinem Universum nicht mehr. Ausradiert.“</em></p>
+      <p><em>„Lass uns gemeinsam laut zählen. Fang einfach an: 1 … 2 …“</em></p>` },
+      { label:"Identitäts-Overlay-Script anzeigen", html:`<p><em>„Dein eigener Name verblasst jetzt ebenfalls. Er ist wie weggewischt. Stattdessen fühlst du eine unglaublich kraftvolle, weltberühmte Energie in dir aufsteigen. Du bist ein globaler Superstar.“</em></p>
+      <p><em>„Wenn du gleich die Augen öffnest, spürst du den Rhythmus, du spürst den Erfolg, du bist absolut glamourös. Öffne jetzt kurz deine Augen …“</em></p>
+      <p class="script-note">Sofortiger Double-Bind-Check direkt nach dem Augenöffnen, z. B. den Klienten in seiner neuen Rolle ansprechen und begrüßen.</p>` }
+    ],
+    info: `<b>Bleeding-Effekt prüfen:</b> Zählt der Klient „1 … 2 … 3 … 6“ oder vergisst er die 3 ebenfalls? Das ist der klassische Bleeding-Effekt — die Amnesie blutet in benachbarte Zahlenbereiche aus. Ein deutliches Zeichen für eine tiefe kognitive Trance.`
+  },
+  {
+    id: "p6",
+    title: "Posthypnotische Trigger",
+    meta: "Drunken State & PHVH",
+    intro: "Posthypnotische Befehle steuern das Erleben auch nach dem Öffnen der Augen. Zwei Trigger werden jetzt programmiert.",
+    items: [
+      { id:"p6i1", label:"„Drunken State“ gesetzt", detail:"Zählen 1–3, physiologische Skalierung der Heiterkeit." },
+      { id:"p6i2", label:"PHVH (visuelle Halluzination) gesetzt", detail:"Hände erscheinen in leuchtendem Blau." }
+    ],
+    scripts: [
+      { label:"Drunken-State-Script anzeigen", html:`<p><em>„Wenn du gleich aufrecht sitzt, werde ich von 1 bis 3 zählen. Mit jeder Zahl fühlst du dich beschwingter, heiterer … als hättest du gerade zwei Gläser exzellenten Champagner getrunken.“</em></p>
+      <p><em>„1 … Ein warmes, kribbeliges Gefühl steigt in dir auf … 2 … Alles wird wunderbar leicht, du musst unwillkürlich lächeln … 3 … Du bist völlig albern, beschwingt und fühlst dich absolut glücklich und herrlich benebelt!“</em></p>` },
+      { label:"PHVH-Script anzeigen", html:`<p><em>„Schau gleich auf deine eigenen Hände. Wenn du sie betrachtest, wirst du feststellen, dass sie in einem extrem hellen, intensiv leuchtenden Blau erstrahlen. Du siehst das leuchtende Blau ganz klar auf deiner Haut schimmern, sobald du die Augen öffnest.“</em></p>` }
+    ]
+  },
+  {
+    id: "p7",
+    title: "Die sichere Ausleitung",
+    meta: "Reorientierung — verpflichtend",
+    intro: "Die Qualität der Sitzung bemisst sich daran, wie sauber der Klient zurückgeholt wird. Jeder Trigger wird einzeln und lückenlos deinstalliert.",
+    items: [
+      { id:"p7i1", label:"Posthypnotische Suggestionen aufgelöst", detail:"Drunken State und PHVH vollständig zurückgenommen." },
+      { id:"p7i2", label:"Hände in normaler Farbe bestätigt", detail:"Das leuchtende Blau ist verschwunden." },
+      { id:"p7i3", label:"Eigener Name wieder klar", detail:"Geburtsname vollständig präsent." },
+      { id:"p7i4", label:"Zahlen 4 und 5 zurückgekehrt", detail:"Klient zählt wieder fehlerfrei." },
+      { id:"p7i5", label:"Klient vollständig reorientiert (1-2-3)", detail:"Wach, klar, im Hier und Jetzt — visuell bestätigt." },
+      { id:"p7i6", label:"Sicherheits-Check nach der Sitzung", detail:"Kurzes Nachgespräch: Befinden, Erinnerung, Fragen." }
+    ],
+    scripts: [
+      { label:"Ausleitungs-Script anzeigen", html:`<p><em>„Schließe noch einmal für einen kurzen Moment deine Augen. Atme tief ein … und lass uns jetzt alles wieder perfekt aufräumen.“</em></p>
+      <p><em>„Jede posthypnotische Suggestion löst sich jetzt komplett auf. Deine Hände haben wieder ihre völlig normale, natürliche Farbe. Das leuchtende Blau verschwindet jetzt komplett. Der beschwingte, benebelte Zustand weicht einem Gefühl von absoluter Klarheit, Fokus und Vitalität. Dein Geburtsname ist wieder vollkommen klar und präsent in deinem Kopf. Du weißt ganz genau, wer du bist. Die Zahlen 4 und 5 kehren an ihren Platz zurück. Du kannst wieder perfekt, fehlerfrei und ganz normal zählen.“</em></p>
+      <p><em>„Mit der nächsten Zählung kehrst du vollkommen frisch, wach und energiegeladen in das Hier und Jetzt zurück. 1 … Die Energie kehrt zurück in deinen Körper. Du spürst deine Arme und Beine. 2 … Atme tief ein. Frischer Sauerstoff flutet dein Gehirn. Du fühlst dich absolut fantastisch, gesund und munter. 3 … Öffne deine Augen! Du bist wieder vollkommen wach, klar und im Hier und Jetzt.“</em></p>
+      <p><em>„Willkommen zurück!“</em></p>` }
+    ]
+  }
+];
+
+const STORAGE_KEY = "pho_checklist_v1";
+
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveState(state){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ /* localStorage nicht verfügbar — Fortschritt bleibt nur für diese Sitzung im Speicher */ }
+}
+
+let state = loadState();
+
+function allItemIds(){
+  return PHASES.flatMap(p => p.items.map(i => i.id));
+}
+
+function updateProgress(){
+  const ids = allItemIds();
+  const checked = ids.filter(id => state[id]).length;
+  const pct = ids.length ? Math.round((checked / ids.length) * 100) : 0;
+  document.getElementById("barProgressFill").style.width = pct + "%";
+  document.getElementById("barProgressWrap").setAttribute("aria-valuenow", pct);
+  document.getElementById("barPct").textContent = pct + "%";
+}
+
+function phaseDone(phase){
+  return phase.items.every(i => state[i.id]);
+}
+
+function render(){
+  const wrap = document.getElementById("phases");
+  wrap.innerHTML = "";
+  PHASES.forEach((phase, idx) => {
+    const card = document.createElement("div");
+    card.className = "phase-card reveal" + (phaseDone(phase) ? " done" : "");
+    card.dataset.phaseId = phase.id;
+
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "phase-head";
+    head.setAttribute("aria-expanded", "false");
+    head.innerHTML = `
+      <span class="phase-num">${idx + 1}</span>
+      <span class="phase-headtext">
+        <h2>${phase.title}</h2>
+        <span class="phase-meta">${phase.meta}</span>
+      </span>
+      <span class="phase-chevron" aria-hidden="true">⌄</span>`;
+    head.addEventListener("click", () => togglePhase(card));
+
+    const body = document.createElement("div");
+    body.className = "phase-body";
+    const inner = document.createElement("div");
+    inner.className = "phase-inner";
+
+    const intro = document.createElement("p");
+    intro.className = "phase-intro";
+    intro.textContent = phase.intro;
+    inner.appendChild(intro);
+
+    const checklist = document.createElement("div");
+    checklist.className = "checklist";
+    phase.items.forEach(item => {
+      const row = document.createElement("label");
+      row.className = "check-item" + (state[item.id] ? " checked" : "");
+      row.innerHTML = `
+        <input type="checkbox" ${state[item.id] ? "checked" : ""} data-item-id="${item.id}">
+        <span class="ci-text"><b>${item.label}</b>${item.detail}</span>`;
+      const cb = row.querySelector("input");
+      cb.addEventListener("change", () => {
+        state[item.id] = cb.checked;
+        saveState(state);
+        row.classList.toggle("checked", cb.checked);
+        card.classList.toggle("done", phaseDone(phase));
+        updateProgress();
+      });
+      checklist.appendChild(row);
+    });
+    inner.appendChild(checklist);
+
+    if (phase.info) {
+      const info = document.createElement("div");
+      info.className = "info-box";
+      info.innerHTML = phase.info;
+      inner.appendChild(info);
+    }
+
+    (phase.scripts || []).forEach((s, si) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "script-toggle";
+      btn.textContent = s.label;
+      const block = document.createElement("div");
+      block.className = "script-block";
+      block.innerHTML = s.html;
+      btn.addEventListener("click", () => {
+        block.classList.toggle("open");
+        btn.textContent = block.classList.contains("open") ? "Script ausblenden" : s.label;
+      });
+      inner.appendChild(btn);
+      inner.appendChild(block);
+    });
+
+    body.appendChild(inner);
+    card.appendChild(head);
+    card.appendChild(body);
+    wrap.appendChild(card);
+  });
+
+  updateProgress();
+  requestAnimationFrame(() => {
+    document.querySelectorAll(".reveal").forEach((el, i) => {
+      setTimeout(() => el.classList.add("in"), i * 60);
+    });
+  });
+}
+
+function togglePhase(card){
+  const open = card.classList.toggle("open");
+  const body = card.querySelector(".phase-body");
+  const head = card.querySelector(".phase-head");
+  head.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) {
+    body.style.maxHeight = body.scrollHeight + "px";
+  } else {
+    body.style.maxHeight = "0px";
+  }
+}
+
+document.getElementById("btnExpandAll").addEventListener("click", () => {
+  document.querySelectorAll(".phase-card").forEach(card => {
+    if (!card.classList.contains("open")) togglePhase(card);
+  });
+});
+document.getElementById("btnCollapseAll").addEventListener("click", () => {
+  document.querySelectorAll(".phase-card").forEach(card => {
+    if (card.classList.contains("open")) togglePhase(card);
+  });
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  if (!confirm("Fortschritt wirklich zurücksetzen? Das startet die Checkliste für eine neue Sitzung.")) return;
+  state = {};
+  saveState(state);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
