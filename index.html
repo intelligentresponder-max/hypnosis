@@ -192,6 +192,20 @@ footer .divider-glow{margin-bottom:16px}
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* Modus-Umschalter + Ablaufübersicht */
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 0;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:22px;width:fit-content;max-width:100%}
+.mode-btn{font-family:var(--sans);font-weight:700;font-size:.84rem;border:0;background:transparent;color:var(--ink-soft);padding:9px 16px;border-radius:999px;cursor:pointer}
+.mode-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.flow{display:none;margin:22px 0 0;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+.flow.show{display:block}
+.flow h2{font-size:1.06rem;margin-bottom:12px}
+.flow ol{list-style:none;margin:0;padding:0}
+.flow li{position:relative;display:flex;gap:12px;align-items:flex-start;padding:0 0 14px 0;font-size:.92rem}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:1px;background:linear-gradient(var(--gold),var(--line))}
+.flow .fn{font-family:var(--mono);font-size:.76rem;width:29px;height:29px;border-radius:50%;border:1px solid var(--gold);color:var(--gold-deep);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--bg)}
+.flow b{display:block;color:var(--ink)}
+.flow span.d{color:var(--ink-soft)}
 </style>
 </head>
 <body>
@@ -205,14 +219,21 @@ footer .divider-glow{margin-bottom:16px}
 </div>
 
 <header class="hero">
-  <p class="eyebrow">Interaktives Live-Protokoll</p>
-  <h1>Professional Hypnosis Online</h1>
+  <p class="eyebrow" id="heroEyebrow">Interaktives Live-Protokoll</p>
+  <h1 id="heroTitle">Professional Hypnosis Online</h1>
   <p class="sub">Die interaktive Session-Checkliste zu deinem wissenschaftlichen Blueprint für Fernhypnose. Hake jeden Schritt live während der Sitzung ab, klapp bei Bedarf das passende Sprech-Script auf. Dein Fortschritt bleibt nur in diesem Browser gespeichert — nirgendwo sonst.</p>
-  <div class="tagline">7 Phasen · vom Sicherheits-Setup bis zur sicheren Ausleitung</div>
+  <div class="tagline" id="heroTagline">7 Phasen · vom Sicherheits-Setup bis zur sicheren Ausleitung</div>
+
+  <div class="modes" role="group" aria-label="Modus wählen">
+    <button type="button" class="mode-btn" data-mode="session" aria-pressed="true">Fernsitzung · 7 Phasen</button>
+    <button type="button" class="mode-btn" data-mode="impromptu" aria-pressed="false">Impromptu · 6 Stufen</button>
+  </div>
+
+  <div class="flow" id="flowBox"></div>
 
   <div class="safety-banner">
     <span aria-hidden="true">⚠️</span>
-    <div><b>Vor jeder Sitzung:</b> Diese Checkliste ersetzt keine Ausbildung und keine medizinische Abklärung. Fernhypnose nur mit informierter Einwilligung des Klienten, niemals bei akuten psychischen Krisen, Epilepsie-Risiko oder unter Substanzeinfluss. Phase 1 (Sicherheits-Setup) ist verpflichtend und wird nicht übersprungen.</div>
+    <div id="safetyText"><b>Vor jeder Sitzung:</b> Diese Checkliste ersetzt keine Ausbildung und keine medizinische Abklärung. Fernhypnose nur mit informierter Einwilligung des Klienten, niemals bei akuten psychischen Krisen, Epilepsie-Risiko oder unter Substanzeinfluss. Phase 1 (Sicherheits-Setup) ist verpflichtend und wird nicht übersprungen.</div>
   </div>
 
   <div class="toolbar">
@@ -237,7 +258,7 @@ footer .divider-glow{margin-bottom:16px}
    optionalen Sprech-Scripten / Info-Boxen. Alles aus dem
    Original-Blueprint übernommen, nur strukturiert.
    ============================================================ */
-const PHASES = [
+const SESSION_PHASES = [
   {
     id: "p1",
     title: "Das Sicherheits-Setup",
@@ -368,7 +389,120 @@ const PHASES = [
   }
 ];
 
-const STORAGE_KEY = "pho_checklist_v1";
+const SAFETY_SESSION = document.getElementById("safetyText").innerHTML;
+const SAFETY_IMPROMPTU = "<b>Vor jedem Impromptu:</b> Nur mit ausdrücklicher Zustimmung der Person, nie bei Epilepsie, akuter psychischer Krise, Substanzeinfluss oder wenn sie gleich Auto fahren muss. Immer sitzend, mit Stütze für Kopf und Schultern. Stufe 6 (sicheres Aufwachen) wird nie übersprungen. Keine Suggestion, die peinlich oder gegen den Willen der Person ist.";
+
+const IMPROMPTU_PHASES = [
+  {
+    id: "i1", title: "Das Vorgespräch", meta: "Pre-Talk · Vertrauen",
+    intro: "Ruhig sprechen, Ängste nehmen, Vertrauen aufbauen. Hypnose ist kein Kontrollverlust, sondern ein Zustand tiefer Konzentration, bei dem die Person alles mitbekommt.",
+    items: [
+      { id:"i1i1", label:"Freiwillige Zustimmung eingeholt", detail:"Person weiß, was passiert, und möchte es ausprobieren." },
+      { id:"i1i2", label:"Mythos „Kontrollverlust“ entkräftet", detail:"Alles wird mitbekommen, jederzeit kann abgebrochen werden." },
+      { id:"i1i3", label:"Ausschlusskriterien kurz abgefragt", detail:"Epilepsie, akute Krise, Alkohol/Drogen, gleich Autofahren: dann nicht fortfahren." },
+      { id:"i1i4", label:"Sichere Sitzposition", detail:"Sitzend, Rücken gestützt, genug Platz, nichts im Mund." }
+    ],
+    scripts: [
+      { label:"Script anzeigen", html:`<p><em>„Hypnose ist kein Schlaf und kein Kontrollverlust. Du bleibst die ganze Zeit du selbst, hörst alles und kannst jederzeit die Augen öffnen und aufhören. Es ist ein Zustand tiefer Konzentration, so ähnlich wie beim Lesen eines guten Buchs, wenn du die Umgebung kaum noch wahrnimmst.“</em></p>
+      <p><em>„Gibt es etwas, das ich wissen sollte, zum Beispiel Epilepsie, Alkohol oder Medikamente heute, oder musst du gleich noch Auto fahren? Und bist du einverstanden, dass wir ein kleines Experiment machen?“</em></p>
+      <p><em>„Setz dich bitte ganz bequem hin, Rücken angelehnt, Füße auf dem Boden.“</em></p>` }
+    ]
+  },
+  {
+    id: "i2", title: "Das Set-Up", meta: "Vorübungen · Reaktions-Check",
+    intro: "Kleine, spielerische Konzentrations- und Vorstellungstests. Sie zeigen ohne Druck, wie leicht der Körper auf Gedanken reagiert und wie gut sich die Person auf deine Anweisungen und ihre Fantasie einlässt.",
+    items: [
+      { id:"i2i1", label:"Magnetische Finger / Hände", detail:"Finger oder Handflächen ziehen sich wie Magnete an." },
+      { id:"i2i2", label:"Buch und Ballon", detail:"Eine Hand sinkt (Lexikon), die andere steigt (Heliumballon)." },
+      { id:"i2i3", label:"Steifer Arm", detail:"Arm angespannt wie eine Eisenstange, lässt sich nicht beugen." },
+      { id:"i2i4", label:"Klebende Hände", detail:"Handflächen gepresst, „wie mit Sekundenkleber“." },
+      { id:"i2i5", label:"Reaktion bewertet", detail:"Mindestens ein Test hat sichtbar reagiert, sonst nicht weiter zu Stufe 3." }
+    ],
+    scripts: [
+      { label:"Magnetische Finger", html:`<p><em>„Strecke die Zeigefinger vor dir aus, mit ein paar Zentimetern Abstand. Schau auf den Spalt dazwischen. Stell dir vor, an den Fingerspitzen sitzen zwei starke Magnete, die sich anziehen … mit jedem Atemzug ein Stück näher … bis sie sich berühren.“</em></p>` },
+      { label:"Buch und Ballon", html:`<p><em>„Streck beide Arme nach vorn, Handflächen nach oben, Augen zu. In der rechten Hand liegt ein schweres Lexikon, es wird schwerer und schwerer. An der linken Hand ist ein Heliumballon festgebunden, er zieht die Hand sanft nach oben … die rechte sinkt, die linke steigt.“</em></p>` },
+      { label:"Steifer Arm", html:`<p><em>„Streck einen Arm gerade aus und balle die Faust. Dein Arm wird jetzt zu einer Eisenstange, steif und unbeugsam. Je mehr du versuchst, ihn zu beugen, desto steifer wird er.“</em></p><p class="script-note">Danach sofort lösen: „Und jetzt wird der Arm wieder weich und locker.“</p>` },
+      { label:"Klebende Hände", html:`<p><em>„Press die Handflächen fest gegeneinander. Stell dir vor, zwischen ihnen ist Sekundenkleber, der in Sekunden aushärtet. Die Hände verschmelzen miteinander.“</em></p><p class="script-note">Danach lösen: „Mit dem Schnippen löst sich der Kleber, die Hände werden frei.“</p>` }
+    ],
+    info: `<b>Entscheidung:</b> Reagiert die Person sichtbar → weiter zu Stufe 3. Reagiert sie kaum, ist das ein normales Ergebnis: nicht nachdrücken, einen anderen Test probieren oder das Experiment freundlich beenden.`
+  },
+  {
+    id: "i3", title: "Die Schnell-Einleitung", meta: "Rapid Induction",
+    intro: "In Sekunden in den Trancezustand: ein kurzer, klarer Impuls, damit der verstandesmäßige Widerstand kurz pausiert.",
+    items: [
+      { id:"i3i1", label:"Impuls gesetzt", detail:"Gezielte Blickfixierung oder überraschende, sanfte Bewegung (z. B. Handschlag-Unterbrechung)." },
+      { id:"i3i2", label:"Kommando „Schlaf“ mit Entspannung", detail:"Klare, ruhige Stimme im Moment der Unterbrechung." },
+      { id:"i3i3", label:"Person sicher abgefangen", detail:"Kopf und Schultern gestützt, sitzt stabil." }
+    ],
+    scripts: [
+      { label:"Blickfixierung-Script", html:`<p><em>„Schau mir in die Augen. Nur auf diesen Punkt. Deine Augenlider werden schwer, schwerer … (Pause) … und jetzt: SCHLAF!“</em></p>
+      <p class="script-note">Mit der freien Hand Kopf/Schulter abfangen, Person sanft in die Rückenlehne sinken lassen.</p>
+      <p><em>„Lass alles locker. Genau so, tief entspannt.“</em></p>` }
+    ],
+    info: `<b>Alternative:</b> Handschlag-Unterbrechung: beim Händeschütteln die Hand sanft nach vorn ziehen, den Blick halten und ruhig „Schlaf“ sagen. Immer erst nach erfolgreichem Set-Up und mit Zustimmung.`
+  },
+  {
+    id: "i4", title: "Die Vertiefung", meta: "Deepening",
+    intro: "Die Entspannung schrittweise noch stabiler und tiefer machen: Rückwärtszählen und innere Bilder.",
+    items: [
+      { id:"i4i1", label:"Rückwärtszählen 5 → 1", detail:"Mit jeder Zahl tiefer und ruhiger." },
+      { id:"i4i2", label:"Treppe / inneres Bild", detail:"Stufe für Stufe hinabsteigen, Ruhe festigen." },
+      { id:"i4i3", label:"Tiefe geprüft", detail:"Atmung ruhig, Gesicht entspannt, Arm fällt locker, wenn angehoben." }
+    ],
+    scripts: [
+      { label:"Vertiefungs-Script", html:`<p><em>„Gleich zähle ich von 5 bis 1. Mit jeder Zahl wirst du doppelt so entspannt. 5 … tiefer … 4 … die Schultern werden schwer … 3 … 2 … 1 … ganz tief.“</em></p>
+      <p><em>„Stell dir eine Treppe mit zehn Stufen vor. Mit jeder Stufe, die du hinabsteigst, wird es ruhiger. 10 … 9 … 8 … bis ganz unten, wo alles still und sicher ist.“</em></p>` }
+    ]
+  },
+  {
+    id: "i5", title: "Suggestion & Hauptteil", meta: "Nutzung",
+    intro: "Die gewünschte positive Botschaft oder Veränderung einbringen: klare, positive Anregungen, zum Beispiel für mehr innere Ruhe oder Fokus, oder kleine hypnotische Experimente.",
+    items: [
+      { id:"i5i1", label:"Ziel vorher abgesprochen", detail:"Was die Person erleben möchte (Ruhe, Fokus), nicht, was dich amüsiert." },
+      { id:"i5i2", label:"Positiv und klar formuliert", detail:"„Du fühlst dich ruhig“ statt „du bist nicht nervös“." },
+      { id:"i5i3", label:"Nur harmlose Experimente", detail:"Nichts Peinliches, nichts gegen den Willen der Person." }
+    ],
+    scripts: [
+      { label:"Ruhe/Fokus-Script", html:`<p><em>„Mit jedem Atemzug wird dein Kopf klarer und ruhiger. Du fühlst dich sicher, konzentriert und gelassen. Wann immer du dich künftig an diesen Moment erinnerst, kehrt diese Ruhe zurück.“</em></p>` }
+    ],
+    info: `<b>Wichtig:</b> Alle Experimente (z. B. Handlevitation, Schwere-Gefühl) müssen vor dem Aufwachen wieder aufgelöst werden. Hake sie in Stufe 6 einzeln ab.`
+  },
+  {
+    id: "i6", title: "Sicheres Aufwachen", meta: "Wake-Up · verpflichtend",
+    intro: "Die Person vollständig und sicher ins Tagesbewusstsein zurückholen: Kreislauf, Aufmerksamkeit und Frische müssen wieder da sein.",
+    items: [
+      { id:"i6i1", label:"Alle Suggestionen aufgelöst", detail:"Klebende Hände, steifer Arm usw. ausdrücklich zurückgenommen." },
+      { id:"i6i2", label:"Zählen von 1 bis 5 durchgeführt", detail:"Zügig, mit klarer Stimme." },
+      { id:"i6i3", label:"Wach und orientiert bestätigt", detail:"Augen offen, weiß Ort und Zeit, Körper normal." },
+      { id:"i6i4", label:"Kurzes Nachgespräch", detail:"Befinden, Fragen, ein Glas Wasser, erst dann aufstehen." }
+    ],
+    scripts: [
+      { label:"Wake-Up-Script", html:`<p><em>„Alles, was wir ausprobiert haben, löst sich jetzt vollständig auf. Deine Hände sind frei, dein Arm ist locker, dein Körper ist ganz normal.“</em></p>
+      <p><em>„Ich zähle gleich von 1 bis 5. Bei 5 bist du wieder vollkommen wach, klar und frisch. 1 … langsam zurück. 2 … du spürst Arme und Beine. 3 … tiefer Atemzug. 4 … die Augen werden leicht. 5 … Augen auf, hellwach!“</em></p>
+      <p><em>„Willkommen zurück. Wie fühlst du dich?“</em></p>` }
+    ]
+  }
+];
+
+const FLOW_STEPS = [
+  ["Vorgespräch","Vertrauen aufbauen, Ängste nehmen"],
+  ["Set-Up","Konzentrations- und Vorstellungstests (Magnetische Finger, Buch & Ballon)"],
+  ["Induktion","Blitz-Einleitung, Verstand entlasten"],
+  ["Vertiefung","Trance festigen (Zählen, Treppe)"],
+  ["Suggestion","Ziel umsetzen: innere Ruhe, Fokus"],
+  ["Wake-Up","Zählen 1 bis 5: wach, klar, frisch"]
+];
+
+const MODES = {
+  session:  { phases: null, key: "pho_checklist_v1", eyebrow: "Interaktives Live-Protokoll", title: "Professional Hypnosis Online", tagline: "7 Phasen · vom Sicherheits-Setup bis zur sicheren Ausleitung", safety: SAFETY_SESSION },
+  impromptu:{ phases: IMPROMPTU_PHASES, key: "pho_impromptu_v1", eyebrow: "Schnell-Ablauf", title: "Impromptu-Hypnose", tagline: "6 Stufen · vom Vorgespräch bis zum sicheren Aufwachen", safety: SAFETY_IMPROMPTU }
+};
+MODES.session.phases = SESSION_PHASES;
+
+let mode = "session";
+try{ const m = localStorage.getItem("pho_mode"); if (m && MODES[m]) mode = m; }catch(e){}
+let STORAGE_KEY = MODES[mode].key;
+let PHASES = MODES[mode].phases;
 
 function loadState(){
   try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
@@ -518,7 +652,31 @@ document.getElementById("btnReset").addEventListener("click", () => {
   render();
 });
 
-render();
+function applyMode(newMode){
+  mode = newMode;
+  const m = MODES[mode];
+  PHASES = m.phases;
+  STORAGE_KEY = m.key;
+  state = loadState();
+  try{ localStorage.setItem("pho_mode", mode); }catch(e){}
+  document.getElementById("heroEyebrow").textContent = m.eyebrow;
+  document.getElementById("heroTitle").textContent = m.title;
+  document.getElementById("heroTagline").textContent = m.tagline;
+  document.getElementById("safetyText").innerHTML = m.safety;
+  document.querySelectorAll(".mode-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"));
+  const flow = document.getElementById("flowBox");
+  if (mode === "impromptu") {
+    flow.innerHTML = "<h2>Gesamtablauf</h2><ol>" + FLOW_STEPS.map((f,i)=>`<li><span class="fn">${i+1}</span><span><b>${f[0]}</b><span class="d">${f[1]}</span></span></li>`).join("") + "</ol>";
+    flow.classList.add("show");
+  } else {
+    flow.innerHTML = "";
+    flow.classList.remove("show");
+  }
+  render();
+}
+document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => applyMode(b.dataset.mode)));
+
+applyMode(mode);
 </script>
 </body>
 </html>
