@@ -419,10 +419,10 @@ const IMPROMPTU_PHASES = [
       { id:"i2i5", label:"Reaktion bewertet", detail:"Mindestens ein Test hat sichtbar reagiert, sonst nicht weiter zu Stufe 3." }
     ],
     scripts: [
-      { label:"Magnetische Finger", html:`<p><em>„Strecke die Zeigefinger vor dir aus, mit ein paar Zentimetern Abstand. Schau auf den Spalt dazwischen. Stell dir vor, an den Fingerspitzen sitzen zwei starke Magnete, die sich anziehen … mit jedem Atemzug ein Stück näher … bis sie sich berühren.“</em></p>` },
-      { label:"Buch und Ballon", html:`<p><em>„Streck beide Arme nach vorn, Handflächen nach oben, Augen zu. In der rechten Hand liegt ein schweres Lexikon, es wird schwerer und schwerer. An der linken Hand ist ein Heliumballon festgebunden, er zieht die Hand sanft nach oben … die rechte sinkt, die linke steigt.“</em></p>` },
-      { label:"Steifer Arm", html:`<p><em>„Streck einen Arm gerade aus und balle die Faust. Dein Arm wird jetzt zu einer Eisenstange, steif und unbeugsam. Je mehr du versuchst, ihn zu beugen, desto steifer wird er.“</em></p><p class="script-note">Danach sofort lösen: „Und jetzt wird der Arm wieder weich und locker.“</p>` },
-      { label:"Klebende Hände", html:`<p><em>„Press die Handflächen fest gegeneinander. Stell dir vor, zwischen ihnen ist Sekundenkleber, der in Sekunden aushärtet. Die Hände verschmelzen miteinander.“</em></p><p class="script-note">Danach lösen: „Mit dem Schnippen löst sich der Kleber, die Hände werden frei.“</p>` }
+      { label:"Magnetische Finger", html:`<p><em>„Führe deine Hände vor deiner Brust zusammen und strecke beide Zeigefinger nach oben. Spreize sie etwa 3–4 Zentimeter auseinander. Richte deine Augen starr auf den Zwischenraum. Stell dir vor, an beiden Fingerspitzen befinden sich zwei extrem starke Magnete. Je genauer du hinsiehst, desto schneller ziehen sich die Finger ganz von alleine an … bis sie sich berühren.“</em></p>` },
+      { label:"Buch und Ballon", html:`<p><em>„Strecke beide Arme gerade nach vorne aus. Schließe deine Augen. Auf deiner rechten Handfläche lege ich gedanklich ein riesiges, schweres Lexikon ab. An dein linkes Handgelenk binden wir drei große Heliumballons. Spüre, wie die rechte Hand unter dem Gewicht immer schwerer nach unten sinkt … während der linke Arm völlig schwerelos nach oben steigt.“</em></p>` },
+      { label:"Klebende Hände", html:`<p><em>„Presse deine Handflächen fest gegeneinander. Stell dir vor, zwischen deinen Händen befindet sich flüssiger Sekundenkleber, der in diesem Moment vollkommen aushärtet … Versuch jetzt vergeblich, die Hände zu trennen, und merke, wie fest sie zusammenhalten.“</em></p><p class="script-note">Danach lösen: „Mit dem Schnippen löst sich der Kleber, die Hände werden frei.“</p>` },
+      { label:"Steifer Arm", html:`<p><em>„Streck einen Arm gerade aus und balle die Faust. Dein Arm wird jetzt zu einer Eisenstange, steif und unbeugsam. Je mehr du versuchst, ihn zu beugen, desto steifer wird er.“</em></p><p class="script-note">Danach sofort lösen: „Und jetzt wird der Arm wieder weich und locker.“</p>` }
     ],
     info: `<b>Entscheidung:</b> Reagiert die Person sichtbar → weiter zu Stufe 3. Reagiert sie kaum, ist das ein normales Ergebnis: nicht nachdrücken, einen anderen Test probieren oder das Experiment freundlich beenden.`
   },
@@ -430,16 +430,17 @@ const IMPROMPTU_PHASES = [
     id: "i3", title: "Die Schnell-Einleitung", meta: "Rapid Induction",
     intro: "In Sekunden in den Trancezustand: ein kurzer, klarer Impuls, damit der verstandesmäßige Widerstand kurz pausiert.",
     items: [
-      { id:"i3i1", label:"Impuls gesetzt", detail:"Gezielte Blickfixierung oder überraschende, sanfte Bewegung (z. B. Handschlag-Unterbrechung)." },
+      { id:"i3i1", label:"Methode gewählt und Impuls gesetzt", detail:"Handdrop, Handshake-Interrupt, Acht-Wörter oder Dave Elman." },
       { id:"i3i2", label:"Kommando „Schlaf“ mit Entspannung", detail:"Klare, ruhige Stimme im Moment der Unterbrechung." },
       { id:"i3i3", label:"Person sicher abgefangen", detail:"Kopf und Schultern gestützt, sitzt stabil." }
     ],
     scripts: [
-      { label:"Blickfixierung-Script", html:`<p><em>„Schau mir in die Augen. Nur auf diesen Punkt. Deine Augenlider werden schwer, schwerer … (Pause) … und jetzt: SCHLAF!“</em></p>
-      <p class="script-note">Mit der freien Hand Kopf/Schulter abfangen, Person sanft in die Rückenlehne sinken lassen.</p>
-      <p><em>„Lass alles locker. Genau so, tief entspannt.“</em></p>` }
+      { label:"Auge-Hand-Fixation / Handdrop", html:`<p><em>„Schaue fest auf den Mittelpunkt meiner Handfläche. Atme tief ein … (Hand zügig nach unten führen) … und SCHLAF! (oder: sinke tief in die Entspannung). Lass deinen Kopf mühelos nach vorne sinken und schließe die Augen.“</em></p><p class="script-note">Mit der freien Hand Kopf/Schulter abfangen, Person sanft in die Rückenlehne sinken lassen.</p>` },
+      { label:"Handshake-Interrupt (Konfusion nach Erickson)", html:`<p class="script-note">Ihr gebt euch die Hand zum Gruß; du hältst das Handgelenk der Person überraschend fest und führst die Hand leicht nach oben vor ihr Gesicht:</p><p><em>„Schau genau auf deinen Handrücken … spüre den Moment der Ruhe … und lass los.“</em></p>` },
+      { label:"Acht-Wörter-Induktion (Ultra-Kurz)", html:`<p><em>„Gib mir deine Hand … schließe die Augen … entspanne dich jetzt.“</em></p>` },
+      { label:"Dave-Elman-Schnellinduktion (Ablauf)", html:`<p>Kombination aus:</p><ol style="margin:8px 0 0 1.2em"><li>physischer Entspannung der Augenmuskeln</li><li>Fraktionierung durch Augen öffnen und schließen</li><li>mentalem Rückwärtszählen von 100 bis 0</li></ol>` }
     ],
-    info: `<b>Alternative:</b> Handschlag-Unterbrechung: beim Händeschütteln die Hand sanft nach vorn ziehen, den Blick halten und ruhig „Schlaf“ sagen. Immer erst nach erfolgreichem Set-Up und mit Zustimmung.`
+    info: `<b>Auswahl:</b> Eine Methode wählen und nur nach erfolgreichem Set-Up und mit Zustimmung einsetzen. Überraschungs-Methoden (Handdrop, Handshake) nie bei Menschen, die nicht vorher zugestimmt haben.`
   },
   {
     id: "i4", title: "Die Vertiefung", meta: "Deepening",
@@ -450,8 +451,8 @@ const IMPROMPTU_PHASES = [
       { id:"i4i3", label:"Tiefe geprüft", detail:"Atmung ruhig, Gesicht entspannt, Arm fällt locker, wenn angehoben." }
     ],
     scripts: [
-      { label:"Vertiefungs-Script", html:`<p><em>„Gleich zähle ich von 5 bis 1. Mit jeder Zahl wirst du doppelt so entspannt. 5 … tiefer … 4 … die Schultern werden schwer … 3 … 2 … 1 … ganz tief.“</em></p>
-      <p><em>„Stell dir eine Treppe mit zehn Stufen vor. Mit jeder Stufe, die du hinabsteigst, wird es ruhiger. 10 … 9 … 8 … bis ganz unten, wo alles still und sicher ist.“</em></p>` }
+      { label:"Treppen-Skript", html:`<p><em>„Stell dir vor deinem inneren Auge eine ruhige, sichere Treppe mit 10 Stufen vor. Mit jedem Schritt, den du gedanklich nach unten gehst, verdoppelt sich deine Ruhe. 10 … tiefer sinken … 9 … noch entspannter … 8 … völlig gelassen …“</em></p>` },
+      { label:"Zähltechnik", html:`<p><em>„Ich zähle von 5 bis 1. Bei jeder Zahl lässt du alle restlichen Gedanken vollkommen verblassen, bis dein Kopf glasklar und still ist.“</em></p>` }
     ]
   },
   {
@@ -477,9 +478,8 @@ const IMPROMPTU_PHASES = [
       { id:"i6i4", label:"Kurzes Nachgespräch", detail:"Befinden, Fragen, ein Glas Wasser, erst dann aufstehen." }
     ],
     scripts: [
-      { label:"Wake-Up-Script", html:`<p><em>„Alles, was wir ausprobiert haben, löst sich jetzt vollständig auf. Deine Hände sind frei, dein Arm ist locker, dein Körper ist ganz normal.“</em></p>
-      <p><em>„Ich zähle gleich von 1 bis 5. Bei 5 bist du wieder vollkommen wach, klar und frisch. 1 … langsam zurück. 2 … du spürst Arme und Beine. 3 … tiefer Atemzug. 4 … die Augen werden leicht. 5 … Augen auf, hellwach!“</em></p>
-      <p><em>„Willkommen zurück. Wie fühlst du dich?“</em></p>` }
+      { label:"Suggestionen auflösen", html:`<p><em>„Alles, was wir ausprobiert haben, löst sich jetzt vollständig auf. Deine Hände sind frei, dein Arm ist locker, dein Körper ist ganz normal.“</em></p>` },
+      { label:"1-bis-5-Ausleitungsskript", html:`<p><em>„Ich zähle von 1 bis 5. Bei 5 öffnest du die Augen und bist vollkommen wach. 1 – Dein Kreislauf stabilisiert sich auf einem normalen Niveau. 2 – Frische Energie strömt durch deinen ganzen Körper. 3 – Dein Kopf ist hellwach, klar und frisch. 4 – Nimm einen tiefen, erfrischenden Atemzug. 5 – Augen auf! Vollkommen wach und voller Energie!“</em></p><p><em>„Willkommen zurück. Wie fühlst du dich?“</em></p>` }
     ]
   }
 ];
