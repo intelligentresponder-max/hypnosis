@@ -43,5 +43,16 @@ Jeder einmal gemachte Fehler kommt hier rein, mit Ursache und Gegenmaßnahme.
 | 15 | „Weiter“ blieb nach dem letzten Schritt sichtbar | `visibility` per Inline-Style wird von der Button-Transition verzögert | `hidden`-Attribut statt `visibility` | Zum Ein-/Ausblenden `hidden` nutzen, nicht animierte Eigenschaften |
 | 16 | Screening wirkte erst in Maske 4, in Maske 3 waren gesperrte Abläufe noch wählbar | `lsGate()` lief nur beim Aufbau der letzten Maske | `lsGate()` bei jedem Maskenwechsel | Sicherheitsprüfungen an jeder Stelle ausführen, an der die Auswahl möglich ist |
 
+## 2026-12-10 · Agenten-Review (Code, Sicherheit, Marke)
+
+| # | Fund | Fix | Gegenmaßnahme |
+|---|------|-----|---------------|
+| 17 | Gespeicherte Werte (Labor-Einstellungen, eigene Skripte, Klienten-Schlüssel) gingen ungeprüft in innerHTML: Einschleusen über manipulierte Sicherung möglich | Alles beim Laden normalisiert (Zahlen begrenzt, Skript-ID per Muster, Klienten-Schlüssel per Muster, `esc()` bei Optionen) | Jede Datenquelle aus dem Browser-Speicher oder aus Dateien beim Laden validieren, nicht erst beim Anzeigen |
+| 18 | Kein Schutz gegen Datenabfluss | CSP-Meta: `connect-src 'none'`, `form-action 'none'`, kein Referrer | Neue externe Ziele nur bewusst in die CSP aufnehmen. Offen: Schriften lokal einbinden, dann fällt Google Fonts weg |
+| 19 | Backup-Import konnte halb importieren | Erst prüfen, dann schreiben, bei Fehler Rollback | Importe immer atomar |
+| 20 | Labor-Timer konnte laufende Session stoppen; Stimme sprach trotz Pause; „Unkritisch, weiter“ hob eigene Pause auf; Risiko-Wörter trafen Teilwörter (z. B. „Nachbarschaftshilfe“) | Labor vor Player-Start stoppen, Pause in `say()` beachtet, Alarm merkt sich eigene Pause, Wortgrenzen in RISK | Zustandsautomaten (Pause, Alarm, Timer) mit Tests absichern |
+| 21 | Gespeicherte, nicht mehr sichtbare Klientensätze wurden weiter vorgesprochen | `LIVE.sel` wird bei Textänderung bereinigt | Auswahllisten immer gegen den aktuellen Text abgleichen |
+| 22 | Marken- und Sicherheitslücken in Skripten (u. a. „Energie“, „Universum“, „lass los“, „SCHLAF!“, kein Notfallplan) | Texte ersetzt, Notfallplan in Phase 1, „nicht orientiert“-Schritt in Impromptu-Wake-Up, Screening um Herz-Kreislauf/Schwindel/Schwangerschaft erweitert | Vor jedem Commit Marken-Grep über alle Texte |
+
 ## Alternativen geprüft
 Siehe README, Abschnitt „Alternativen geprüft (Sessions-Modus)“.

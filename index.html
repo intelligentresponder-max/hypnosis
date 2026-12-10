@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 
 <title>Professional Hypnosis Online · Interaktive Session-Checkliste</title>
 <meta name="description" content="Interaktives Live-Protokoll für Fernhypnose-Sitzungen mit Sprech-Scripten, Text-Induktionen sowie Audio- und Visual-Sessions. Läuft lokal im Browser, keine Speicherung auf einem Server.">
@@ -294,14 +296,14 @@ body.simple #lab .lab-pane:not(#pane-start){display:none!important}
 .ls-opt:has(input:checked){border-color:var(--gold-deep);box-shadow:0 0 0 2px var(--gold-deep) inset}
 .ls-opt:has(input:focus-visible){outline:3px solid var(--gold-deep);outline-offset:2px}
 .ls-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.ls-chip{font:inherit;font-size:.82rem;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;min-height:36px}
+.ls-chip{font:inherit;font-size:.82rem;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;min-height:44px}
 .ls-q{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 .ls-q:last-child{border-bottom:0}
 .ls-q input{margin-top:3px;flex:none;width:20px;height:20px;accent-color:var(--gold-deep)}
 .ls-line{font-size:.86rem;padding:4px 0;border-bottom:1px dashed var(--line)}
 .ls-line time{font-family:var(--mono);color:var(--ink-soft);margin-right:8px}
 .pl-alert{position:relative;z-index:3;margin:0 clamp(14px,4vw,28px);padding:12px 14px;border-radius:14px;background:#a4443b;color:#F7F4EE;font-size:.9rem;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.pl-alert button{font:inherit;font-weight:700;border:1px solid #F7F4EE;background:transparent;color:#F7F4EE;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.pl-alert button{font:inherit;font-weight:700;border:1px solid #F7F4EE;background:transparent;color:#F7F4EE;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 .pl-alert button.go{background:#F7F4EE;color:#7a2a23}
 .pl-ctrl input[type=text]{font:inherit;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid rgba(247,244,238,.35);background:rgba(27,40,69,.7);color:#F7F4EE;min-width:180px;min-height:40px}
 .med-row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -331,7 +333,7 @@ body[data-mode="impromptu"] #client{display:block}
     <div class="bar-progress-fill" id="barProgressFill"></div>
   </div>
   <div class="bar-pct" id="barPct">0%</div>
-  <button type="button" class="btn" id="simpleToggle" style="padding:6px 12px;min-height:36px;font-size:.78rem;margin-left:auto">Alle Funktionen</button>
+  <button type="button" class="btn" id="simpleToggle" style="padding:6px 12px;min-height:44px;font-size:.78rem;margin-left:auto">Alle Funktionen</button>
 </div>
 
 <header class="hero">
@@ -387,7 +389,8 @@ const SESSION_PHASES = [
     items: [
       { id:"p1i1", label:"Kaugummi-Verbot (Aspirationsschutz)", detail:"Bei plötzlichem Tonusverlust oder Schock-Induktion setzt der Schluckreflex aus — akutes Erstickungsrisiko." },
       { id:"p1i2", label:"Ablenkungsfreie Zone", detail:"Handy stumm, niemand betritt den Raum, ungeteilte Aufmerksamkeit sicherstellen." },
-      { id:"p1i3", label:"Ergonomische Sitzposition (Sturzprävention)", detail:"Sessel oder Stuhl mit Armlehnen, Körper stabil und sicher gestützt." }
+      { id:"p1i3", label:"Ergonomische Sitzposition (Sturzprävention)", detail:"Sessel oder Stuhl mit Armlehnen, Körper stabil und sicher gestützt." },
+      { id:"p1i4", label:"Abbruch- und Notfallplan", detail:"Handzeichen zum sofortigen Abbruch vereinbart. Bei Panik oder Unwohlsein: Re-Orientierung, Wasser, nicht allein lassen, bei Bedarf 112." }
     ],
     scripts: [
       { label:"Script anzeigen", html:`<p><em>„Bevor wir starten, tu mir bitte einen Gefallen: Falls du noch ein Kaugummi, Bonbon oder ähnliches im Mund hast, spuck das bitte jetzt aus. Sicherheit geht vor.“</em></p>
@@ -407,7 +410,7 @@ const SESSION_PHASES = [
     ],
     scripts: [
       { label:"Script anzeigen", html:`<p><em>„Verschränke jetzt deine Hände fest ineinander … genau so. Strecke nun deine beiden Zeigefinger gerade nach oben, sodass sie sich fast berühren, aber ein winziger Spalt dazwischen bleibt. Perfekt.“</em></p>
-      <p><em>„Richte deinen Blick jetzt starr auf diesen Zwischenraum zwischen deinen Fingerspitzen. Lass deine Augen nicht mehr los. Während du dorthin blickst, stell dir vor, an deinen Fingerspitzen befinden sich zwei extrem starke Magnete … zwei unendlich starke Nord- und Südpole, die sich unaufhaltsam anziehen.“</em></p>
+      <p><em>„Richte deinen Blick jetzt starr auf diesen Zwischenraum zwischen deinen Fingerspitzen. Halte den Blick dort. Während du dorthin blickst, stell dir vor, an deinen Fingerspitzen befinden sich zwei extrem starke Magnete … zwei Pole, die sich langsam anziehen, und die Finger rücken ganz von selbst näher zueinander.“</em></p>
       <p><em>„Spüre, wie die Magnete zu arbeiten beginnen. Mit jedem Atemzug zieht es deine Finger näher und näher zusammen. Es gibt nichts, was du dagegen tun musst. Sie ziehen sich einfach an … immer näher … bis sie sich berühren … jetzt.“</em></p>` }
     ],
     info: `<b>Interaktive Entscheidung:</b> Ziehen sich die Finger sofort zusammen → weiter zu Phase 3. Bewegen sie sich nur langsam oder gar nicht → mehr Druck aufbauen („Stell dir vor, ich wickle ein starkes Gummiband um deine Finger …“) und erst fortfahren, wenn sie sich berühren.`
@@ -426,7 +429,7 @@ const SESSION_PHASES = [
       { label:"Schock-Element anzeigen", html:`<p><em>„Schau jetzt nach oben an die Decke … fixiere einen Punkt direkt über dir. Atme tief ein und strecke dich jetzt ganz, ganz tief durch. Spüre die Anspannung in deinem gesamten Körper … mach dich ganz lang … streck dich … noch ein Stück …“</em></p>
       <p class="script-note">Plötzlicher, lauter, bestimmter Befehl im Moment der maximalen Streckung:</p>
       <p><em>„SCHLAF … UND ENTSPANN DICH!“</em></p>
-      <p><em>„Lass alles komplett los. Lass deinen Kopf hängen, lass deine Schultern fallen. Sinke tief, tief in deinen sicheren Sessel hinein. Jedes Geräusch um dich herum bringt dich nur noch tiefer in diesen wunderschönen, entspannten Zustand.“</em></p>` },
+      <p><em>„Gib die Spannung jetzt ab: Der Kopf sinkt, die Schultern sinken. Sinke tief, tief in deinen sicheren Sessel hinein. Jedes Geräusch um dich herum bringt dich nur noch tiefer in diesen wunderschönen, entspannten Zustand.“</em></p>` },
       { label:"Fliegen-Metapher anzeigen", html:`<p><em>„Und während du da so tief entspannt sitzt, nimm wahr, wie sich eine winzige, sanfte Fliege auf deine Haare am Kopf setzt … Spüre das ganz feine, kitzelnde Gefühl auf deiner Kopfhaut …“</em></p>
       <p><em>„Jetzt wandert diese Fliege langsam deinen Arm hinunter … und hinterlässt ein leichtes, warmes Jucken auf deiner Haut … Spüre, wie sich dieses Jucken auf deinem Arm ausbreitet …“</em></p>
       <p><em>„Und jetzt springt der Reiz direkt hinunter auf deine Beine … ein intensives, warmes Prickeln, das deine Beine komplett schwer und unbeweglich macht … Du bist vollkommen im Hier und Jetzt, tief in diesem Trance-Zustand …“</em></p>` }
@@ -464,9 +467,9 @@ const SESSION_PHASES = [
     ],
     scripts: [
       { label:"Zahlen-Amnesie-Script anzeigen", html:`<p><em>„Stell dir vor deinem inneren Auge eine Tafel vor. Auf dieser Tafel stehen die Zahlen 1, 2, 3, 4 und 5.“</em></p>
-      <p><em>„Nimm jetzt einen Schwamm und wische die Zahlen 4 und 5 komplett weg. Sie verblassen … sie lösen sich in Luft auf. Die Zahlen sind weg. Es gibt sie in deinem Universum nicht mehr. Ausradiert.“</em></p>
+      <p><em>„Nimm jetzt einen Schwamm und wische die Zahlen 4 und 5 komplett weg. Sie verblassen … sie lösen sich in Luft auf. Die Zahlen sind weg. Für dich gibt es sie gerade nicht mehr. Ausradiert.“</em></p>
       <p><em>„Lass uns gemeinsam laut zählen. Fang einfach an: 1 … 2 …“</em></p>` },
-      { label:"Identitäts-Overlay-Script anzeigen", html:`<p><em>„Dein eigener Name verblasst jetzt ebenfalls. Er ist wie weggewischt. Stattdessen fühlst du eine unglaublich kraftvolle, weltberühmte Energie in dir aufsteigen. Du bist ein globaler Superstar.“</em></p>
+      { label:"Identitäts-Overlay-Script anzeigen", html:`<p><em>„Dein eigener Name verblasst jetzt ebenfalls. Er ist wie weggewischt. Stattdessen fühlst du ein starkes, selbstsicheres Bild von dir aufsteigen. Du bist ein globaler Superstar.“</em></p>
       <p><em>„Wenn du gleich die Augen öffnest, spürst du den Rhythmus, du spürst den Erfolg, du bist absolut glamourös. Öffne jetzt kurz deine Augen …“</em></p>
       <p class="script-note">Sofortiger Double-Bind-Check direkt nach dem Augenöffnen, z. B. den Klienten in seiner neuen Rolle ansprechen und begrüßen.</p>` }
     ],
@@ -503,7 +506,7 @@ const SESSION_PHASES = [
     scripts: [
       { label:"Ausleitungs-Script anzeigen", html:`<p><em>„Schließe noch einmal für einen kurzen Moment deine Augen. Atme tief ein … und lass uns jetzt alles wieder perfekt aufräumen.“</em></p>
       <p><em>„Jede posthypnotische Suggestion löst sich jetzt komplett auf. Deine Hände haben wieder ihre völlig normale, natürliche Farbe. Das leuchtende Blau verschwindet jetzt komplett. Der beschwingte, benebelte Zustand weicht einem Gefühl von absoluter Klarheit, Fokus und Vitalität. Dein Geburtsname ist wieder vollkommen klar und präsent in deinem Kopf. Du weißt ganz genau, wer du bist. Die Zahlen 4 und 5 kehren an ihren Platz zurück. Du kannst wieder perfekt, fehlerfrei und ganz normal zählen.“</em></p>
-      <p><em>„Mit der nächsten Zählung kehrst du vollkommen frisch, wach und energiegeladen in das Hier und Jetzt zurück. 1 … Die Energie kehrt zurück in deinen Körper. Du spürst deine Arme und Beine. 2 … Atme tief ein. Frischer Sauerstoff flutet dein Gehirn. Du fühlst dich absolut fantastisch, gesund und munter. 3 … Öffne deine Augen! Du bist wieder vollkommen wach, klar und im Hier und Jetzt.“</em></p>
+      <p><em>„Mit der nächsten Zählung kehrst du vollkommen wach und klar in das Hier und Jetzt zurück. 1 … Die Wachheit kehrt in deinen Körper zurück. Du spürst deine Arme und Beine. 2 … Atme tief ein. Du atmest tief durch und bist wach und klar. 3 … Öffne deine Augen! Du bist wieder vollkommen wach, klar und im Hier und Jetzt.“</em></p>
       <p><em>„Willkommen zurück!“</em></p>` }
     ]
   }
@@ -524,7 +527,7 @@ const IMPROMPTU_PHASES = [
     ],
     scripts: [
       { label:"Script anzeigen", html:`<p><em>„Hypnose ist kein Schlaf und kein Kontrollverlust. Du bleibst die ganze Zeit du selbst, hörst alles und kannst jederzeit die Augen öffnen und aufhören. Es ist ein Zustand tiefer Konzentration, so ähnlich wie beim Lesen eines guten Buchs, wenn du die Umgebung kaum noch wahrnimmst.“</em></p>
-      <p><em>„Gibt es etwas, das ich wissen sollte, zum Beispiel Epilepsie, Alkohol oder Medikamente heute, oder musst du gleich noch Auto fahren? Und bist du einverstanden, dass wir ein kleines Experiment machen?“</em></p>
+      <p><em>„Gibt es etwas, das ich wissen sollte, zum Beispiel Epilepsie, Herz-Kreislauf-Probleme, Schwindel, Schwangerschaft, Alkohol oder Medikamente heute, oder musst du gleich noch Auto fahren? Und bist du einverstanden, dass wir ein kleines Experiment machen?“</em></p>
       <p><em>„Setz dich bitte ganz bequem hin, Rücken angelehnt, Füße auf dem Boden.“</em></p>` }
     ]
   },
@@ -555,12 +558,12 @@ const IMPROMPTU_PHASES = [
       { id:"i3i3", label:"Person sicher abgefangen", detail:"Kopf und Schultern gestützt, sitzt stabil." }
     ],
     scripts: [
-      { label:"Auge-Hand-Fixation / Handdrop", html:`<p><em>„Schaue fest auf den Mittelpunkt meiner Handfläche. Atme tief ein … (Hand zügig nach unten führen) … und SCHLAF! (oder: sinke tief in die Entspannung). Lass deinen Kopf mühelos nach vorne sinken und schließe die Augen.“</em></p><p class="script-note">Mit der freien Hand Kopf/Schulter abfangen, Person sanft in die Rückenlehne sinken lassen.</p>` },
-      { label:"Handshake-Interrupt (Konfusion nach Erickson)", html:`<p class="script-note">Ihr gebt euch die Hand zum Gruß; du hältst das Handgelenk der Person überraschend fest und führst die Hand leicht nach oben vor ihr Gesicht:</p><p><em>„Schau genau auf deinen Handrücken … spüre den Moment der Ruhe … und lass los.“</em></p>` },
+      { label:"Auge-Hand-Fixation / Handdrop", html:`<p><em>„Schaue fest auf den Mittelpunkt meiner Handfläche. Atme tief ein … (Hand zügig nach unten führen) … und sinke tief in die Entspannung.. Lass deinen Kopf mühelos nach vorne sinken und schließe die Augen.“</em></p><p class="script-note">Mit der freien Hand Kopf/Schulter abfangen, Person sanft in die Rückenlehne sinken lassen.</p>` },
+      { label:"Handshake-Interrupt (Konfusion nach Erickson)", html:`<p class="script-note">Ihr gebt euch die Hand zum Gruß; du hältst das Handgelenk der Person überraschend fest und führst die Hand leicht nach oben vor ihr Gesicht:</p><p><em>„Schau genau auf deinen Handrücken … spüre den Moment der Ruhe … und schließe die Augen.“</em></p>` },
       { label:"Acht-Wörter-Induktion (Ultra-Kurz)", html:`<p><em>„Gib mir deine Hand … schließe die Augen … entspanne dich jetzt.“</em></p>` },
       { label:"Dave-Elman-Schnellinduktion (Ablauf)", html:`<p>Kombination aus:</p><ol style="margin:8px 0 0 1.2em"><li>physischer Entspannung der Augenmuskeln</li><li>Fraktionierung durch Augen öffnen und schließen</li><li>mentalem Rückwärtszählen von 100 bis 0</li></ol>` }
     ],
-    info: `<b>Auswahl:</b> Eine Methode wählen und nur nach erfolgreichem Set-Up und mit Zustimmung einsetzen. Überraschungs-Methoden (Handdrop, Handshake) nie bei Menschen, die nicht vorher zugestimmt haben.`
+    info: `<b>Auswahl:</b> Eine Methode wählen und nur nach erfolgreichem Set-Up und mit Zustimmung einsetzen. Überraschungs-Methoden (Handdrop, Handshake) nie bei Menschen, die nicht vorher zugestimmt haben. Vorher Schwindel, Kreislaufprobleme, Schwangerschaft und Sturzrisiko abfragen, sicher stehen oder sitzen lassen, Person abfangen können.`
   },
   {
     id: "i4", title: "Die Vertiefung", meta: "Deepening",
@@ -595,11 +598,12 @@ const IMPROMPTU_PHASES = [
       { id:"i6i1", label:"Alle Suggestionen aufgelöst", detail:"Klebende Hände, steifer Arm usw. ausdrücklich zurückgenommen." },
       { id:"i6i2", label:"Zählen von 1 bis 5 durchgeführt", detail:"Zügig, mit klarer Stimme." },
       { id:"i6i3", label:"Wach und orientiert bestätigt", detail:"Augen offen, weiß Ort und Zeit, Körper normal." },
-      { id:"i6i4", label:"Kurzes Nachgespräch", detail:"Befinden, Fragen, ein Glas Wasser, erst dann aufstehen." }
+      { id:"i6i4", label:"Kurzes Nachgespräch", detail:"Befinden, Fragen, ein Glas Wasser, erst dann aufstehen." },
+      { id:"i6i5", label:"Falls nicht orientiert: Schritt wiederholen", detail:"Zählen 1 bis 5 erneut, Wasser, orientieren, nicht allein lassen, bei anhaltender Desorientierung 112." }
     ],
     scripts: [
       { label:"Suggestionen auflösen", html:`<p><em>„Alles, was wir ausprobiert haben, löst sich jetzt vollständig auf. Deine Hände sind frei, dein Arm ist locker, dein Körper ist ganz normal.“</em></p>` },
-      { label:"1-bis-5-Ausleitungsskript", html:`<p><em>„Ich zähle von 1 bis 5. Bei 5 öffnest du die Augen und bist vollkommen wach. 1 – Dein Kreislauf stabilisiert sich auf einem normalen Niveau. 2 – Frische Energie strömt durch deinen ganzen Körper. 3 – Dein Kopf ist hellwach, klar und frisch. 4 – Nimm einen tiefen, erfrischenden Atemzug. 5 – Augen auf! Vollkommen wach und voller Energie!“</em></p><p><em>„Willkommen zurück. Wie fühlst du dich?“</em></p>` }
+      { label:"1-bis-5-Ausleitungsskript", html:`<p><em>„Ich zähle von 1 bis 5. Bei 5 öffnest du die Augen und bist vollkommen wach. 1 – Dein Kreislauf stabilisiert sich auf einem normalen Niveau. 2 – Frische kehrt in deinen ganzen Körper zurück. 3 – Dein Kopf ist hellwach, klar und frisch. 4 – Nimm einen tiefen, erfrischenden Atemzug. 5 – Augen auf! Vollkommen wach und klar!“</em></p><p><em>„Willkommen zurück. Wie fühlst du dich?“</em></p>` }
     ]
   }
 ];
@@ -879,7 +883,7 @@ const BUILTIN_SCRIPTS = [
   { id:"atem", icon:"🌬️", title:"Atem-Anker · Vagus-Atmung", meta:"Beta → Alpha · Rhythmus 4 : 6",
     segs:[
       ["Setz dich aufrecht und bequem hin und schließ die Augen. Eine Hand liegt auf dem Bauch.", 4],
-      ["Wir atmen jetzt im Rhythmus vier zu sechs: vier Zählzeiten ein, sechs Zählzeiten aus. Die längere Ausatmung ist das Signal, mit dem dein Nervensystem Richtung Ruhe wechselt. Der Vagus-Nerv spielt dabei die Hauptrolle.", 4],
+      ["Wir atmen jetzt im Rhythmus vier zu sechs: vier Zählzeiten ein, sechs Zählzeiten aus. Die längere Ausatmung ist das Signal, mit dem dein Nervensystem Richtung Ruhe wechselt. Die lange Ausatmung aktiviert den Vagus-Nerv und unterstützt diesen Wechsel.", 4],
       ["Ein … zwei … drei … vier. Und aus … zwei … drei … vier … fünf … sechs.", 3],
       ["Noch einmal. Ein … zwei … drei … vier. Und aus … zwei … drei … vier … fünf … sechs.", 3],
       ["Du musst nichts erzwingen. Wenn der Rhythmus nicht passt, nimm ihn kürzer, solange die Ausatmung länger bleibt als die Einatmung.", 4],
@@ -959,7 +963,14 @@ const BUILTIN_SCRIPTS = [
 /* ---------- Eigene Skripte (Import, lokal in localStorage) ---------- */
 const CKEY = "pho_custom_scripts_v1", DEFAULT_PAUSE = 5;
 let SCRIPTS = BUILTIN_SCRIPTS.slice(), SCRIPT = {};
-const customScripts = () => store.get(CKEY, []);
+const customScripts = () => {
+  const raw = store.get(CKEY, []); if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 60).map(c => {
+    if (!c || typeof c !== "object" || typeof c.id !== "string" || !/^c[a-z0-9]{3,24}$/.test(c.id) || !Array.isArray(c.segs)) return null;
+    const segs = c.segs.slice(0, 400).map(x => Array.isArray(x) && typeof x[0] === "string" ? [x[0].slice(0, 2000), clamp(Number(x[1]) || 0, 0, 120)] : null).filter(Boolean);
+    return segs.length ? { id: c.id, title: String(c.title || "Eigenes Skript").slice(0, 120), segs, added: Number(c.added) || 0 } : null;
+  }).filter(Boolean);
+};
 function rebuildScripts(){
   SCRIPTS = BUILTIN_SCRIPTS.concat(customScripts().map(c => Object.assign({ icon:"📄", meta:"Eigenes Skript", custom:true }, c)));
   SCRIPT = Object.fromEntries(SCRIPTS.map(s => [s.id, s]));
@@ -1048,6 +1059,17 @@ const DEFAULTS = { voice:true, voiceName:"", rate:0.85, caps:true, beat:"binaura
                    lab:{ mode:"binaural", carrier:200, b0:14, b1:6, mins:10, noise:"pink", level:0.16, vol:0.5 } };
 const S = Object.assign({}, DEFAULTS, store.get("pho_lab_v1", {}));
 S.lab = Object.assign({}, DEFAULTS.lab, S.lab || {});
+(function sanitizeS(){
+  const num = (v, d, a, b) => { v = Number(v); return Number.isFinite(v) ? clamp(v, a, b) : d; };
+  const pick = (v, list, d) => list.includes(v) ? v : d, L = S.lab, D = DEFAULTS.lab;
+  S.voice = !!S.voice; S.caps = !!S.caps; S.rate = num(S.rate, DEFAULTS.rate, 0.5, 1.4); S.vol = num(S.vol, DEFAULTS.vol, 0, 1);
+  S.voiceName = String(S.voiceName || "").slice(0, 120); S.beat = pick(S.beat, ["binaural", "iso", "none"], DEFAULTS.beat);
+  if (S.wake !== undefined) S.wake = !!S.wake;
+  L.mode = pick(L.mode, ["binaural", "iso", "noise", "none"], D.mode); L.noise = pick(L.noise, ["pink", "brown", "white", "none"], D.noise);
+  L.carrier = num(L.carrier, D.carrier, 100, 400); L.b0 = num(L.b0, D.b0, 0.5, 40); L.b1 = num(L.b1, D.b1, 0.5, 40);
+  L.mins = num(L.mins, D.mins, 1, 120); L.level = num(L.level, D.level, 0, 1); L.vol = num(L.vol, D.vol, 0, 1);
+  ["__proto__", "constructor", "prototype"].forEach(k => { delete S[k]; delete L[k]; });
+})();
 const saveS = () => store.set("pho_lab_v1", S);
 
 function beatAt(path, f){
@@ -1426,7 +1448,7 @@ const Voice = (() => {
 /* ============================================================
    PLAYER (Vollbild: Visual + Klang + Untertitel/Stimme)
    ============================================================ */
-const RISK = /schwindel\w*|schwindlig|\bangst\w*|ängst\w*|panik\w*|übel\w*|schlecht|brechreiz|atemnot|keine luft|nicht atmen|herzrasen|herzklopfen|brust\w*schmerz\w*|schmerz\w*|krampf\w*|zittern|zittrig|ohnmacht|flashback|weinen|hilfe|aufhören|abbrechen|stopp/i;
+const RISK = /schwindel\w*|schwindlig|\bangst\w*|ängst\w*|panik\w*|übel\w*|\bschlecht\b|brechreiz|atemnot|keine luft|nicht atmen|herzrasen|herzklopfen|brust\w*schmerz\w*|schmerz\w*|krampf\w*|zittern|zittrig|ohnmacht|flashback|weinen|\bhilfe\b|aufhören|abbrechen|\bstopp\b/i;
 const Player = (() => {
   let alertEl, root, canvas, g, capEl, titleEl, progEl, timeEl, pauseBtn, skipBtn, closeBtn, visSel, volIn, spdIn, noteIn, noteL;
   let raf = 0, lastTs = 0, t = 0, run = 0, paused = false, open = false, skipFlag = false, finished = false;
@@ -1457,11 +1479,11 @@ const Player = (() => {
     pauseBtn = $("#plPause", root); skipBtn = $("#plSkip", root); closeBtn = $("#plClose", root);
     visSel = $("#plVis", root); volIn = $("#plVol", root); spdIn = $("#plSpd", root);
     noteIn = $("#plNote", root); noteL = $("#plNoteL", root); alertEl = $("#plAlert", root);
-    $("#plAlertX", root).addEventListener("click", () => { alertEl.hidden = true; if (paused) togglePause(); });
+    $("#plAlertX", root).addEventListener("click", () => { alertEl.hidden = true; if (paused && alertPaused) togglePause(); alertPaused = false; });
     $("#plAlertGo", root).addEventListener("click", () => { alertEl.hidden = true; if (opts.onReorient) opts.onReorient(); });
     noteIn.addEventListener("keydown", e => {
       e.stopPropagation();
-      if (e.key === "Enter"){ e.preventDefault(); const v = noteIn.value.trim(); if (v && opts.onNote){ opts.onNote(v, tRun); const kw = v.match(RISK); if (kw){ $("#plAlertT", root).textContent = "„" + kw[0] + "“ im Satz des Klienten."; alertEl.hidden = false; if (!paused) togglePause(); } noteIn.value = ""; noteIn.placeholder = "gespeichert ✓ nächster Satz …"; } }
+      if (e.key === "Enter"){ e.preventDefault(); const v = noteIn.value.trim(); if (v && opts.onNote){ opts.onNote(v, tRun); const kw = v.match(RISK); if (kw){ $("#plAlertT", root).textContent = "„" + kw[0] + "“ im Satz des Klienten."; alertEl.hidden = false; alertPaused = !paused; if (!paused) togglePause(); } noteIn.value = ""; noteIn.placeholder = "gespeichert ✓ nächster Satz …"; } }
       else if (e.key === "Escape") noteIn.blur();
     });
     closeBtn.addEventListener("click", close);
@@ -1509,6 +1531,7 @@ const Player = (() => {
   }
   function waitResume(my){ return new Promise(res => { if (!paused || my !== run) return res(); resumers.push(res); }); }
   async function say(text, my){
+    if (paused){ await waitResume(my); if (my !== run || skipFlag) return; }
     const useVoice = S.voice && Voice.ok && Voice.hasDe();
     if (!useVoice){ await wait(words(text) / wps(S.rate), my); return; }
     for (;;){
@@ -1520,6 +1543,7 @@ const Player = (() => {
       return;
     }
   }
+  let alertPaused = false;
   function togglePause(){
     if (!open) return;
     paused = !paused;
@@ -1558,7 +1582,7 @@ const Player = (() => {
     if (!root) build();
     Voice.cancel(); Voice.unlock();
     opts = o; run++; const my = run;
-    open = true; paused = false; finished = false; skipFlag = false; pausedMid = false; resumers = [];
+    open = true; paused = false; alertPaused = false; finished = false; skipFlag = false; pausedMid = false; resumers = [];
     t = 0; segT = 0; tRun = 0; cum = 0;
     vis = o.visual || "spiral"; visSel.value = vis; speed = 1; spdIn.value = 1; volIn.value = (o.engine && o.engine.vol != null) ? o.engine.vol : S.vol;
     breath = { breathIn: (o.breathIn || 4), breathOut: (o.breathOut || 6) };
@@ -1858,7 +1882,7 @@ const Lab = (() => {
       '<div id="impPaste" hidden style="margin-top:12px"><label class="field"><b>Titel</b><input type="text" id="impTitle" maxlength="80" placeholder="z. B. Treppe nach unten" style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></label>' +
       '<label class="field" style="margin-top:10px"><b>Skript-Text</b><textarea id="impText" rows="8" style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical"></textarea></label>' +
       '<div class="lab-actions"><button type="button" class="btn btn-primary" id="impPasteSave">Als Skript speichern</button></div></div>' +
-      '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;font-size:.88rem;min-height:36px">So wird der Text eingelesen</summary>' +
+      '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;font-size:.88rem;min-height:44px">So wird der Text eingelesen</summary>' +
       '<p>Jeder Absatz (Leerzeile dazwischen) wird ein Sprechabschnitt. Pausen setzt du mit „[Pause 8]“ als eigene Zeile oder am Ende des Absatzes, ohne Angabe gelten ' + DEFAULT_PAUSE + ' Sekunden. Eine erste Zeile mit „# Titel“ setzt den Titel, sonst gilt der Dateiname. Lange Absätze werden an Satzenden geteilt.</p></details>' +
       '<div class="lab-status" id="impStatus" style="margin-top:12px" aria-live="polite">Noch nichts importiert.</div></div>';
   }
@@ -1895,7 +1919,7 @@ const Lab = (() => {
       '</div>' +
       '<div class="chips" style="margin-top:14px" id="aPresets">' +
       [["Beta 18 · fokussiert",18,18,0],["Alpha 10 · ruhig wach",10,10,0],["Theta 6 · tief",6,6,0],["Beta → Alpha · 10 Min",15,10,10],["Alpha → Theta · 15 Min",11,6,15]]
-        .map(p => '<button type="button" class="chip" style="cursor:pointer;min-height:36px" data-preset="' + p.slice(1).join(",") + '">' + p[0] + '</button>').join("") + '</div>' +
+        .map(p => '<button type="button" class="chip" style="cursor:pointer;min-height:44px" data-preset="' + p.slice(1).join(",") + '">' + p[0] + '</button>').join("") + '</div>' +
       '<div class="lab-actions"><button type="button" class="btn btn-primary" id="aStart">▶ Starten</button><button type="button" class="btn" id="aStop" disabled>■ Stoppen</button></div>' +
       '<div class="lab-status" id="aStatus" style="margin-top:12px" aria-live="polite">Bereit. Aktueller Bereich: ' + band(L.b0) + '</div></div>' +
       '<div class="lab-card" id="mediaCard"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🎵</span><h2>Meine Audios</h2></div>' +
@@ -1951,9 +1975,11 @@ const Lab = (() => {
   }
 
   function startSession(sess){
+    labStopSafe();
     Player.start({ title: sess.title, segs: buildSegs(sess), visual: sess.visual, beat: sess.beat, noise: sess.noise, level: sess.level, sleep: !!sess.sleep, dim: !!sess.dim });
   }
   function startScript(id){
+    labStopSafe();
     const sc = SCRIPT[id], withEnd = S.wake !== false && id !== "rueck" && id !== "schlaf";
     const scripts = withEnd ? [id, "rueck"] : [id];
     startSession({ title: sc.title, scripts, visual: id === "atem" ? "breath" : id === "schlaf" ? "rings" : "point", beat: id === "schlaf" ? [[0,8],[1,4]] : [[0,12],[0.7,8],[1,13]], noise: "pink", level: 0.14, sleep: id === "schlaf", dim: id === "schlaf" });
@@ -2063,6 +2089,7 @@ const Lab = (() => {
   function lsRefresh(){
     const q = $("#lsQuotes"); if (!q) return;
     const sen = liveSentences(LIVE.text);
+    { const keep = LIVE.sel.filter(x => sen.includes(x)); if (keep.length !== LIVE.sel.length){ LIVE.sel = keep; saveLive(); } }
     q.innerHTML = sen.length ? '<b style="font-size:.86rem">Sätze wörtlich im Skript zitieren (max. 4)</b>' + sen.map((x, i) =>
       '<label class="ls-q"><input type="checkbox" data-q="' + i + '"' + (LIVE.sel.includes(x) ? " checked" : "") + '><span>' + esc(x) + '</span></label>').join("") : "";
     q.querySelectorAll("[data-q]").forEach(c => c.addEventListener("change", () => {
@@ -2206,7 +2233,11 @@ const Lab = (() => {
         const j = JSON.parse(await f.text());
         if (!j || j.app !== "pho-tool" || !j.data || typeof j.data !== "object") throw new Error("keine Sicherung dieses Tools");
         const ok = BK_BASE.concat(BK_CLI); let n = 0;
-        Object.keys(j.data).forEach(k => { if (ok.includes(k) && typeof j.data[k] === "string"){ JSON.parse(j.data[k]); localStorage.setItem(k, j.data[k]); n++; } });
+        const todo = [];
+        Object.keys(j.data).forEach(k => { if (ok.includes(k) && typeof j.data[k] === "string" && j.data[k].length < 2 * 1024 * 1024){ JSON.parse(j.data[k]); todo.push(k); } });
+        const old = {}; todo.forEach(k => { old[k] = localStorage.getItem(k); });
+        try{ todo.forEach(k => { localStorage.setItem(k, j.data[k]); n++; }); }
+        catch(we){ todo.forEach(k => { try{ if (old[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, old[k]); }catch(x){} }); throw new Error("Speicher voll, nichts geändert"); }
         $("#bkStatus").textContent = n + " Datenbereiche importiert. Seite lädt neu …";
         setTimeout(() => location.reload(), 1200);
       }catch(err){ $("#bkStatus").textContent = "Import nicht möglich: " + (err && err.message || "Fehler"); }
@@ -2356,7 +2387,14 @@ const PHEN = [["lid", "Augenlid-Schwere"], ["kata", "Armkatalepsie"], ["amn", "N
 const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
 function load(){
-  try{ const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.list) return v; }catch(e){}
+  try{
+    const v = JSON.parse(localStorage.getItem(KEY));
+    if (v && v.list && typeof v.list === "object"){
+      const list = {};
+      Object.keys(v.list).forEach(k => { const c = v.list[k]; if (/^k[a-z0-9]{2,30}$/.test(k) && c && typeof c === "object") list[k] = Object.assign(blank(), c, { id: k, depth: Array.isArray(c.depth) ? c.depth.slice(0, 6) : [null, null, null, null, null, null], tests: Object.assign({ magnet: "", buch: "", arm: "", haende: "" }, c.tests && typeof c.tests === "object" ? c.tests : {}), phen: Object.assign({ lid: false, kata: false, amn: false, anker: false, vis: false }, c.phen && typeof c.phen === "object" ? c.phen : {}) }); });
+      return { v: 1, current: list[v.current] ? v.current : null, list };
+    }
+  }catch(e){}
   return { v: 1, current: null, list: {} };
 }
 let DB = load();
@@ -2419,7 +2457,7 @@ function view(){
     '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">👤</span><h2>Klient · Protokoll</h2></div>' +
     '<p class="lab-note" style="margin-top:10px">Nur lokal auf diesem Gerät gespeichert. Trag einen Alias oder Initialen ein, keinen Klarnamen. Nach der Sitzung löschen, wenn du die Daten nicht mehr brauchst.</p>' +
     '<div class="lab-actions"><label class="field" style="flex:1 1 220px"><b>Gespeicherte Klienten</b><select id="clPick">' +
-      (ids.length ? ids.map(id => '<option value="' + id + '"' + (id === DB.current ? " selected" : "") + '>' + esc(DB.list[id].alias || "ohne Alias") + " · " + esc(DB.list[id].date) + '</option>').join("") : '<option value="">noch keiner angelegt</option>') +
+      (ids.length ? ids.map(id => '<option value="' + esc(id) + '"' + (id === DB.current ? " selected" : "") + '>' + esc(DB.list[id].alias || "ohne Alias") + " · " + esc(DB.list[id].date) + '</option>').join("") : '<option value="">noch keiner angelegt</option>') +
     '</select></label><button type="button" class="btn btn-primary" id="clNew">+ Neuer Klient</button></div>' +
     '<div class="lab-set" style="margin-top:14px">' +
       '<label class="field"><b>Alias / Initialen</b><input type="text" data-f="alias" value="' + esc(c.alias) + '" maxlength="40" placeholder="z. B. K-01" style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></label>' +
@@ -2465,7 +2503,7 @@ function asText(c){
 function refreshPick(){
   const p = $("#clPick"); if (!p) return;
   const ids = Object.keys(DB.list).sort((a, b) => DB.list[b].updated - DB.list[a].updated);
-  p.innerHTML = ids.map(id => '<option value="' + id + '"' + (id === DB.current ? " selected" : "") + '>' + esc(DB.list[id].alias || "ohne Alias") + " · " + esc(DB.list[id].date) + '</option>').join("");
+  p.innerHTML = ids.map(id => '<option value="' + esc(id) + '"' + (id === DB.current ? " selected" : "") + '>' + esc(DB.list[id].alias || "ohne Alias") + " · " + esc(DB.list[id].date) + '</option>').join("");
 }
 function stamp(msg){ const e = $("#clStamp"); if (e) e.textContent = msg; }
 let delArm = 0, delTimer = 0, saveTimer = 0;
