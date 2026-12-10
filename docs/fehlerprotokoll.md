@@ -33,6 +33,7 @@ Jeder einmal gemachte Fehler kommt hier rein, mit Ursache und Gegenmaßnahme.
 | 10 | Regressionstest meldete 4 Fehler | Test erwartete 4 Tabs und 4 Visual-Karten, jetzt 5 und 8 | Erwartungen angepasst | Bei neuen Tabs/Karten die Tests mit anpassen, nicht den Code zurückbauen |
 | 11 | Direktlink `#start` zeigte erst die lange Sicherheitsbox | Seite startete oben | Sprung zum Lab-Bereich beim Laden und bei `hashchange` | Direktlinks immer auf dem Handy-Format prüfen |
 | 12 | Test „7 Textkarten“ schlug nach neuem Skript fehl | Re-Orientierung ist ein 8. Skript | Erwartung angepasst | Zählende Tests bei neuen Inhalten mitziehen |
+| 13 | Risiko Umzug: Daten bleiben an der alten Adresse zurück | Browser-Speicher gilt pro Adresse | Export/Import als Datei, nur Schlüssel mit Präfix `pho_` erlaubt | Jede Browser-Speicher-App braucht von Anfang an eine Sicherung |
 
 ## Alternativen geprüft
 Siehe README, Abschnitt „Alternativen geprüft (Sessions-Modus)“.

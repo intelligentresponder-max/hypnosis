@@ -1713,7 +1713,12 @@ const Lab = (() => {
       '<label class="check"><input type="checkbox" id="lsPrep"> Vorbereitung erledigt: Einverständnis, Ausschlüsse (Epilepsie, Psychose, akute Krise) geklärt, Sitzposition, Ausstieg jederzeit möglich</label>' +
       '<div class="lab-meta" id="lsEst" style="margin-top:10px"></div>' +
       '<div class="lab-actions"><button type="button" class="btn btn-primary" id="lsGo" disabled>▶ Sitzung starten</button></div>' +
-      '<div class="lab-status" id="lsStatus" style="margin-top:12px" aria-live="polite">Das Skript beginnt direkt. Rückholung 1 bis 5 ist immer am Ende dabei.</div></div>';
+      '<div class="lab-status" id="lsStatus" style="margin-top:12px" aria-live="polite">Das Skript beginnt direkt. Rückholung 1 bis 5 ist immer am Ende dabei.</div></div>' +
+      '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">💾</span><h2>Datensicherung und Umzug</h2></div>' +
+      '<p>Der Browser speichert alles pro Adresse. Bei einem Umzug auf eine neue Adresse gehen deine Daten nicht automatisch mit. Exportiere hier eine Sicherung und importiere sie auf der neuen Adresse. Audios sind nicht enthalten, importiere sie dort erneut aus deinen Originalen.</p>' +
+      '<label class="check"><input type="checkbox" id="bkClients"> Klientendaten einschließen (Protokolle, Live-Eingaben). Die Datei ist dann nicht verschlüsselt, sicher aufbewahren.</label>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-primary" id="bkExport">Sicherung herunterladen</button><button type="button" class="btn" id="bkPick">Sicherung importieren</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>' +
+      '<div class="lab-status" id="bkStatus" style="margin-top:12px" aria-live="polite">Noch keine Sicherung erstellt.</div></div>';
   }
 
   function paneSessions(){
@@ -2005,6 +2010,29 @@ const Lab = (() => {
       $("#lsStatus").textContent = "Alle Eingaben gelöscht.";
     });
     lsRefresh();
+    const BK_BASE = ["pho_lab_v1", "pho_custom_scripts_v1", "pho_prep_v1"], BK_CLI = ["pho_clients_v1", "pho_live_v1", "pho_impromptu_v1", "pho_checklist_v1"];
+    $("#bkExport").addEventListener("click", () => {
+      const keys = BK_BASE.concat($("#bkClients").checked ? BK_CLI : []), data = {};
+      keys.forEach(k => { try{ const v = localStorage.getItem(k); if (v != null) data[k] = v; }catch(e){} });
+      const n = Object.keys(data).length;
+      const blob = new Blob([JSON.stringify({ app: "pho-tool", version: 1, exported: new Date().toISOString(), clients: $("#bkClients").checked, data }, null, 1)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "hypnose-tool-sicherung-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      $("#bkStatus").textContent = "Sicherung mit " + n + " Datenbereichen heruntergeladen" + ($("#bkClients").checked ? " (inkl. Klientendaten)" : " (ohne Klientendaten)") + ". Datei sicher aufbewahren und nach dem Umzug löschen.";
+    });
+    $("#bkPick").addEventListener("click", () => $("#bkFile").click());
+    $("#bkFile").addEventListener("change", async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+      try{
+        if (f.size > 5 * 1024 * 1024) throw new Error("Datei größer als 5 MB");
+        const j = JSON.parse(await f.text());
+        if (!j || j.app !== "pho-tool" || !j.data || typeof j.data !== "object") throw new Error("keine Sicherung dieses Tools");
+        const ok = BK_BASE.concat(BK_CLI); let n = 0;
+        Object.keys(j.data).forEach(k => { if (ok.includes(k) && typeof j.data[k] === "string"){ JSON.parse(j.data[k]); localStorage.setItem(k, j.data[k]); n++; } });
+        $("#bkStatus").textContent = n + " Datenbereiche importiert. Seite lädt neu …";
+        setTimeout(() => location.reload(), 1200);
+      }catch(err){ $("#bkStatus").textContent = "Import nicht möglich: " + (err && err.message || "Fehler"); }
+    });
   }
 
   /* ----- Text-Pane: Import, Lesen, Löschen ----- */

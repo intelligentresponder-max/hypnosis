@@ -88,6 +88,9 @@ Karte oben im Impromptu-Modus, mehrere Klienten, automatisch gespeichert (nur lo
 - **Daten:** nur im Browser (`pho_live_v1`), nach der Sitzung löschen. Die Webador-Seite enthält keine Klientendaten.
 - **Alternativen geprüft:** Formular in Webador (verworfen: Daten bei Drittanbieter, keine Logik), Tool in Webador einbetten (verworfen: getrennter Browser-Speicher), KI-Auswertung des Wortlauts (verworfen: Daten würden den Browser verlassen).
 
+## Umzug (Stand 10.12.2026)
+Plan, Prüffragen und Ablauf ohne Ausfallzeit: `docs/umzug.md`. Datensicherung: Live-Start → „Datensicherung und Umzug“.
+
 ## Offene Punkte
 - GitHub Pages Branch/Root bestätigen bzw. aktivieren
 - Favicon aktuell inline als Daten-URI (Spirale wie mindful7777) — bei Bedarf eigene SVG-Datei
