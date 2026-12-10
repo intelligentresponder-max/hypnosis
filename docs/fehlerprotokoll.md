@@ -25,5 +25,13 @@ Jeder einmal gemachte Fehler kommt hier rein, mit Ursache und Gegenmaßnahme.
 | 7 | Test „Skript gespeichert“ schlug fehl, Code war korrekt | Selektor „Eigen“ passte auch auf die Überschrift „Eigene Skripte importieren“ | Exakter Selektor | Testselektoren exakt (Regex mit ^$) formulieren, sonst falscher Alarm oder falsches Bestehen |
 | 8 | Risiko: Import ohne Persistenz-Hinweis wirkt wie sicher gespeichert | Browserdaten können gelöscht werden | Hinweis in der Oberfläche und README: Originale behalten, gleicher Browser | Lokale Speicherung immer mit Hinweis auf Verlustfälle zeigen |
 
+## 2026-12-10 · Live-Start
+
+| # | Fehler | Ursache | Fix | Gegenmaßnahme |
+|---|--------|---------|-----|---------------|
+| 9 | Patch brach ab, nichts wurde geschrieben | Annahme über Code-Zeile (`window.PHOLab = { show }`) stimmte nicht | Zeile nachgeschlagen (`show: Lab.show`) | Patchskripte prüfen jede Ersetzung per Zählung und schreiben erst am Ende, so bleibt die Datei bei Fehlern unverändert |
+| 10 | Regressionstest meldete 4 Fehler | Test erwartete 4 Tabs und 4 Visual-Karten, jetzt 5 und 8 | Erwartungen angepasst | Bei neuen Tabs/Karten die Tests mit anpassen, nicht den Code zurückbauen |
+| 11 | Direktlink `#start` zeigte erst die lange Sicherheitsbox | Seite startete oben | Sprung zum Lab-Bereich beim Laden und bei `hashchange` | Direktlinks immer auf dem Handy-Format prüfen |
+
 ## Alternativen geprüft
 Siehe README, Abschnitt „Alternativen geprüft (Sessions-Modus)“.

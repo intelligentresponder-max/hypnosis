@@ -279,6 +279,20 @@ body[data-mode="sessions"] .bar{justify-content:space-between}
 .pr-ctrl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(247,244,238,.8)}
 .pr-ctrl input[type=range]{accent-color:#D4A574;width:120px}
 @media (max-width:520px){.pl-ctrl input[type=range]{width:78px}.pl-time{margin-left:0;width:100%}}
+.ls-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.ls-opt{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-size:.84rem;font-weight:700;color:var(--ink)}
+.ls-opt input{position:absolute;opacity:0;pointer-events:none}
+.ls-opt canvas{width:100%;height:auto;border-radius:8px;display:block;aspect-ratio:16/9}
+.ls-opt:has(input:checked){border-color:var(--gold-deep);box-shadow:0 0 0 2px var(--gold-deep) inset}
+.ls-opt:has(input:focus-visible){outline:3px solid var(--gold-deep);outline-offset:2px}
+.ls-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ls-chip{font:inherit;font-size:.82rem;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;min-height:36px}
+.ls-q{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.ls-q:last-child{border-bottom:0}
+.ls-q input{margin-top:3px;flex:none;width:20px;height:20px;accent-color:var(--gold-deep)}
+.ls-line{font-size:.86rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ls-line time{font-family:var(--mono);color:var(--ink-soft);margin-right:8px}
+.pl-ctrl input[type=text]{font:inherit;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid rgba(247,244,238,.35);background:rgba(27,40,69,.7);color:#F7F4EE;min-width:180px;min-height:40px}
 .med-row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .med-row:last-child{border-bottom:0}
 .med-row b{word-break:break-word}
@@ -596,6 +610,7 @@ const MODES = {
 MODES.session.phases = SESSION_PHASES;
 
 let mode = "session";
+if (location.hash === "#start"){ try{ localStorage.setItem("pho_mode", "sessions"); localStorage.setItem("pho_lab_tab", JSON.stringify("start")); }catch(e){} }
 try{ const m = localStorage.getItem("pho_mode"); if (m && MODES[m]) mode = m; }catch(e){}
 let STORAGE_KEY = MODES[mode].key;
 let PHASES = MODES[mode].phases;
@@ -977,7 +992,11 @@ const VISUALS = [
   { id:"spiral", icon:"🌀", title:"Spirale", desc:"Gold-Spirale, dreht sich langsam. Alle Muster-Wechsel liegen unter 0,3 pro Sekunde." },
   { id:"rings",  icon:"◎",  title:"Ringe",   desc:"Ruhig nach innen wandernde Ringe, weich und ohne Blitze." },
   { id:"breath", icon:"🫁", title:"Atemkreis", desc:"Kreis wächst beim Einatmen und schrumpft beim Ausatmen. Takt einstellbar, Standard 4 : 6." },
-  { id:"point",  icon:"●",  title:"Fixpunkt", desc:"Ein ruhiger Punkt zum Fixieren, mit sehr langsamem Halo." }
+  { id:"point",  icon:"●",  title:"Fixpunkt", desc:"Ein ruhiger Punkt zum Fixieren, mit sehr langsamem Halo." },
+  { id:"pendel", icon:"🕰️", title:"Pendel", desc:"Goldene Kugel an einer Linie, schwingt gleichmäßig, eine Periode dauert 4 Sekunden. Zum Folgen mit den Augen." },
+  { id:"spiralslow", icon:"🐢", title:"Spirale langsam", desc:"Die Spirale mit etwa einem Drittel der normalen Drehgeschwindigkeit." },
+  { id:"spiralfast", icon:"🌀", title:"Spirale schnell", desc:"Die Spirale mit doppelter Drehgeschwindigkeit. Kein Blitzen, nur schnellere Drehung." },
+  { id:"drift", icon:"🌫️", title:"Drift", desc:"Weiche goldene Flächen treiben langsam durchs Bild, ohne harte Kanten und ohne Blitze." }
 ];
 
 const DEFAULTS = { voice:true, voiceName:"", rate:0.85, caps:true, beat:"binaural", vol:0.5,
@@ -1299,6 +1318,33 @@ const Visuals = {
   }
 };
 
+Visuals.spiralslow = (g, w, h, t, o) => Visuals.spiral(g, w, h, t, Object.assign({}, o, { speed: o.speed * 0.35 }));
+Visuals.spiralfast = (g, w, h, t, o) => Visuals.spiral(g, w, h, t, Object.assign({}, o, { speed: o.speed * 2 }));
+Visuals.pendel = (g, w, h, t, o) => {
+  g.fillStyle = COL.bg; g.fillRect(0, 0, w, h);
+  const m = Math.min(w, h), px = w / 2, py = h * 0.05, L = Math.min(h * 0.72, w * 0.9);
+  const th = (RM ? 0.25 : 1) * 0.5 * Math.sin(t * o.speed * Math.PI * 2 / 4);
+  const bx = px + L * Math.sin(th), by = py + L * Math.cos(th);
+  g.lineWidth = Math.max(1.5, m * 0.004); g.strokeStyle = "rgba(212,165,116,.55)";
+  g.beginPath(); g.moveTo(px, py); g.lineTo(bx, by); g.stroke();
+  g.beginPath(); g.arc(px, py, Math.max(3, m * 0.008), 0, 7); g.fillStyle = COL.gold; g.fill();
+  const gr = g.createRadialGradient(bx, by, 0, bx, by, m * 0.16);
+  gr.addColorStop(0, "rgba(212,165,116,.5)"); gr.addColorStop(1, "rgba(212,165,116,0)");
+  g.fillStyle = gr; g.fillRect(bx - m * 0.2, by - m * 0.2, m * 0.4, m * 0.4);
+  g.beginPath(); g.arc(bx, by, Math.max(6, m * 0.035), 0, 7); g.fillStyle = COL.gold; g.fill();
+  g.beginPath(); g.arc(bx - m * 0.01, by - m * 0.01, Math.max(2, m * 0.01), 0, 7); g.fillStyle = "rgba(247,244,238,.8)"; g.fill();
+};
+Visuals.drift = (g, w, h, t, o) => {
+  g.fillStyle = COL.bg; g.fillRect(0, 0, w, h);
+  const m = Math.max(w, h), k = t * o.speed * 0.05 * (RM ? 0.3 : 1);
+  for (let i = 0; i < 12; i++){
+    const ph = i * 2.399, x = w * (0.5 + 0.42 * Math.sin(k * (0.6 + (i % 3) * 0.25) + ph)), y = h * (0.5 + 0.42 * Math.cos(k * (0.5 + (i % 4) * 0.2) + ph * 1.3));
+    const r = m * (0.13 + 0.05 * Math.sin(k * 0.8 + i)), gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, i % 3 === 0 ? "rgba(247,244,238,.10)" : "rgba(212,165,116,.17)"); gr.addColorStop(1, "rgba(212,165,116,0)");
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+};
+
 
 /* ============================================================
    SPRACHAUSGABE (optional, Gerätestimme)
@@ -1336,7 +1382,7 @@ const Voice = (() => {
    PLAYER (Vollbild: Visual + Klang + Untertitel/Stimme)
    ============================================================ */
 const Player = (() => {
-  let root, canvas, g, capEl, titleEl, progEl, timeEl, pauseBtn, skipBtn, closeBtn, visSel, volIn, spdIn;
+  let root, canvas, g, capEl, titleEl, progEl, timeEl, pauseBtn, skipBtn, closeBtn, visSel, volIn, spdIn, noteIn, noteL;
   let raf = 0, lastTs = 0, t = 0, run = 0, paused = false, open = false, skipFlag = false, finished = false;
   let vis = "spiral", speed = 1, opts = {}, segs = [], est = [], total = 0, cum = 0, segT = 0, curEst = 0, tRun = 0;
   let lastFocus = null, wake = null, pausedMid = false, resumers = [];
@@ -1356,12 +1402,19 @@ const Player = (() => {
         '<label>Visual <select id="plVis" aria-label="Visual wählen">' + VISUALS.map(v => '<option value="' + v.id + '">' + v.title + '</option>').join("") + '</select></label>' +
         '<label>Klang <input type="range" id="plVol" min="0" max="1" step="0.01" aria-label="Klang-Lautstärke"></label>' +
         '<label>Tempo <input type="range" id="plSpd" min="0.4" max="1.6" step="0.05" value="1" aria-label="Visual-Tempo"></label>' +
+        '<label id="plNoteL" hidden>Klient sagt <input type="text" id="plNote" maxlength="200" autocomplete="off" placeholder="Wortlaut, dann Enter" aria-label="Was der Klient gerade sagt, im Wortlaut"></label>' +
         '<span class="pl-time" id="plTime">0:00</span></div></div>';
     document.body.appendChild(root);
     canvas = $(".pl-canvas", root); g = canvas.getContext("2d");
     capEl = $("#plCap", root); titleEl = $("#plTitle", root); progEl = $("#plProg", root); timeEl = $("#plTime", root);
     pauseBtn = $("#plPause", root); skipBtn = $("#plSkip", root); closeBtn = $("#plClose", root);
     visSel = $("#plVis", root); volIn = $("#plVol", root); spdIn = $("#plSpd", root);
+    noteIn = $("#plNote", root); noteL = $("#plNoteL", root);
+    noteIn.addEventListener("keydown", e => {
+      e.stopPropagation();
+      if (e.key === "Enter"){ e.preventDefault(); const v = noteIn.value.trim(); if (v && opts.onNote){ opts.onNote(v, tRun); noteIn.value = ""; noteIn.placeholder = "gespeichert ✓ nächster Satz …"; } }
+      else if (e.key === "Escape") noteIn.blur();
+    });
     closeBtn.addEventListener("click", close);
     pauseBtn.addEventListener("click", togglePause);
     skipBtn.addEventListener("click", () => { skipFlag = true; Voice.cancel(); });
@@ -1462,6 +1515,7 @@ const Player = (() => {
     breath = { breathIn: (o.breathIn || 4), breathOut: (o.breathOut || 6) };
     titleEl.textContent = o.title; capEl.textContent = ""; progEl.style.width = "0%";
     pauseBtn.hidden = false; skipBtn.hidden = !!o.free; closeBtn.textContent = "Beenden ✕"; pauseBtn.textContent = "⏸ Pause";
+    noteL.hidden = !o.onNote; noteIn.value = ""; noteIn.placeholder = "Wortlaut, dann Enter";
     lastFocus = document.activeElement;
     root.hidden = false; document.body.style.overflow = "hidden";
     size(); lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
@@ -1562,6 +1616,47 @@ document.addEventListener("keydown", e => {
 });
 
 /* ============================================================
+   LIVE-START: Wortlaut des Klienten, Analyse, Utilisation
+   ============================================================ */
+const LKEY = "pho_live_v1";
+const LIVE = Object.assign({ text:"", goal:"", place:"", anchor:"", sel:[], live:[], vis:"spiralslow", snd:"binaural", path:"std", prepOk:false }, store.get(LKEY, {}));
+const saveLive = () => store.set(LKEY, LIVE);
+const STOP = new Set(("und oder aber denn dass das die der den dem des ein eine einen einem einer eines ich du er sie es wir ihr mich mir dich dir sich mein meine meinen meinem meiner dein nicht kein keine auch noch nur schon sehr mal so wie was wer wo wenn weil als bei mit von zu zum zur auf aus im in am an um für über unter nach vor hat habe haben hatte bin ist sind war waren wird werden kann können muss will würde wäre ganz immer wieder dann da hier jetzt etwas gerade also ja nein halt eigentlich irgendwie viel viele mehr manchmal dieses diese dieser einfach").split(" "));
+const CHAN = {
+  "visuell": /^(seh(e|en|t|st)?|sieh(t|st)?|sah|gesehen|bild(er|ern)?|schau(e|en|t)?|blick(e|en|t)?|klar(e|er|en)?|hell(e|er)?|dunkel|farb\w*|fokus\w*|vorstell\w*|aussehen|anschau\w*)$/i,
+  "auditiv": /^(hör(e|en|t|st)?|gehört|klingt|klang|klänge|laut(e|er)?|leise(r)?|stimme|stimmen|ton|töne|geräusch\w*|still(e)?|rauschen)$/i,
+  "kinästhetisch": /^(fühl(e|en|t|st)?|gefühl\w*|spür(e|en|t|st)?|schwer(e|er)?|druck|eng(e)?|warm(e)?|kalt(e)?|anspann\w*|verspann\w*|angespannt|herz\w*|bauch\w*|schulter\w*|nacken|atem|brust)$/i
+};
+function liveSentences(txt){
+  return String(txt).replace(/([.!?…])\s+/g, "$1\n").split(/\n+/).map(x => x.trim()).filter(x => x.length >= 6).slice(0, 12);
+}
+function liveAll(){ return LIVE.text + "\n" + LIVE.live.map(l => l.s).join("\n"); }
+function analyse(txt){
+  const ws = txt.toLowerCase().match(/[a-zäöüß]+/g) || [], cnt = {}, ch = { "visuell":0, "auditiv":0, "kinästhetisch":0 };
+  ws.forEach(w => { Object.keys(CHAN).forEach(k => { if (CHAN[k].test(w)) ch[k]++; }); if (w.length >= 4 && !STOP.has(w)) cnt[w] = (cnt[w] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+  return { n: ws.length, top, ch };
+}
+const clean = (x, n) => String(x).replace(/[„“”"]/g, "").replace(/\s+/g, " ").trim().slice(0, n || 160);
+function buildLive(){
+  const util = [], goal = clean(LIVE.goal), place = clean(LIVE.place, 100), anchor = clean(LIVE.anchor, 40);
+  const quotes = LIVE.sel.map(q => clean(q)).filter(Boolean).slice(0, 4);
+  if (goal) util.push(["Du hast gesagt: „" + goal + "“. Diese Worte dürfen einfach da sein, und du spürst, wie sich das ruhig und richtig anfühlt.", 8]);
+  if (place) util.push(["Und du darfst dir jetzt diesen Ort vorstellen: „" + place + "“. So, wie du ihn magst. Mit jedem Atemzug bist du dort ein bisschen mehr angekommen.", 9]);
+  quotes.forEach(q => util.push(["Du hast gesagt: „" + q + "“. Und das darf genau so sein, wie es ist, ruhig und ohne dass du etwas tun musst.", 7]));
+  if (anchor) util.push(["Dein Wort „" + anchor + "“ gehört ab jetzt zu dieser Ruhe. Wenn du es später denkst oder hörst, erinnert sich dein Körper an dieses Gefühl, aber nur dann, wenn es sicher und passend ist.", 9]);
+  if (util.length) util.unshift(["Jetzt, in dieser Ruhe, darfst du dich auf das beziehen, was dir wichtig ist.", 5]);
+  const base = { kurz: ["augen"], std: ["augen", "koerper"], tief: ["augen", "koerper", "frakt"] }[LIVE.path] || ["augen", "koerper"];
+  const scripts = base.slice();
+  if (util.length){ SCRIPT._util = { id:"_util", title:"Utilisation", segs: util }; scripts.push("_util"); }
+  if (LIVE.path === "tief") scripts.push("anker");
+  scripts.push("rueck");
+  const beat = LIVE.path === "kurz" ? [[0,12],[0.5,9],[0.85,9.5],[1,14]] : [[0,11],[0.3,8.5],[0.65,6],[0.82,7],[0.92,10],[1,14]];
+  return { scripts, beat, hasUtil: util.length > 0 };
+}
+
+
+/* ============================================================
    UI: Tabs · Sessions · Text · Audio-Labor · Visuals
    ============================================================ */
 const Lab = (() => {
@@ -1572,8 +1667,38 @@ const Lab = (() => {
 
   function tabs(){
     return '<div class="lab-tabs" role="tablist" aria-label="Bereiche">' +
-      [["sessions","🎧 Sessions"],["text","📝 Text-Induktionen"],["audio","🎚️ Audio-Labor"],["visual","🌀 Visuals"]]
+      [["start","🎯 Live-Start"],["sessions","🎧 Sessions"],["text","📝 Text-Induktionen"],["audio","🎚️ Audio-Labor"],["visual","🌀 Visuals"]]
       .map((t, i) => '<button type="button" class="lab-tab" role="tab" id="tab-' + t[0] + '" aria-controls="pane-' + t[0] + '" aria-selected="' + (i === 0) + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join("") + '</div>';
+  }
+
+  const TA = 'style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical"';
+  const TI = 'style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"';
+  const START_VIS = ["pendel","spiralslow","spiralfast","drift","point","rings","breath","spiral"];
+  function paneStart(){
+    return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🗣️</span><h2>Vorgespräch im Wortlaut</h2></div>' +
+      '<p>Schreibe oder diktiere, was der Klient sagt, so wörtlich wie möglich und ohne Deutung. Daraus entstehen die Sätze, die im Skript wörtlich zurückgegeben werden (Utilisation).</p>' +
+      '<label class="field"><b>Wortlaut</b><textarea id="lsText" rows="6" maxlength="4000" placeholder="z. B. „Ich bekomme abends den Kopf nicht aus. Ich möchte endlich wieder durchschlafen.“" ' + TA + '></textarea></label>' +
+      '<div class="lab-set" style="margin-top:12px">' +
+      '<label class="field"><b>Ziel in seinen Worten</b><input type="text" id="lsGoal" maxlength="160" ' + TI + '></label>' +
+      '<label class="field"><b>Ort oder Bild, an dem er sich wohlfühlt</b><input type="text" id="lsPlace" maxlength="100" ' + TI + '></label>' +
+      '<label class="field"><b>Sein Ankerwort für Ruhe</b><input type="text" id="lsAnchor" maxlength="40" ' + TI + '></label></div>' +
+      '<div id="lsQuotes" style="margin-top:12px"></div>' +
+      '<div class="lab-status" id="lsAna" style="margin-top:12px" aria-live="polite"></div><div class="ls-chips" id="lsChips" aria-label="Häufige Wörter, Tippen setzt das Ankerwort"></div>' +
+      '<div id="lsLive" style="margin-top:8px"></div>' +
+      '<p class="lab-note" style="margin-top:12px">Während der Sitzung kannst du im Player unten Sätze des Klienten eintippen (Feld „Klient sagt“). Sie erscheinen hier mit Zeit und fließen in die Analyse ein. Alles bleibt nur in diesem Browser. Nach der Sitzung „Eingaben löschen“ drücken.</p>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-danger" id="lsReset">Eingaben löschen (neuer Klient)</button></div></div>' +
+      '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🎬</span><h2>Medien wählen</h2></div>' +
+      '<div class="ls-media" role="radiogroup" aria-label="Visual">' + START_VIS.map(id => { const v = VISUALS.find(x => x.id === id);
+        return '<label class="ls-opt"><input type="radio" name="lsVis" value="' + id + '"><canvas width="240" height="135" data-prev="' + id + '" role="img" aria-label="Vorschau ' + esc(v.title) + '"></canvas><span>' + v.icon + ' ' + esc(v.title) + '</span></label>'; }).join("") + '</div>' +
+      '<div class="lab-set" style="margin-top:14px">' +
+      '<label class="field"><b>Klang</b><select id="lsSnd"><option value="binaural">Binaural-Verlauf (Kopfhörer)</option><option value="iso">Ton-Puls (ohne Kopfhörer)</option><option value="noise">Nur rosa Rauschen</option><option value="none">Ohne Klang</option></select></label>' +
+      '<label class="field"><b>Ablauf</b><select id="lsPath"><option value="kurz">Kurz: Augenfixation, Utilisation, Rückholung</option><option value="std">Standard: + Körper-Scan</option><option value="tief">Tief: + Fraktionierung und Anker</option></select></label></div>' +
+      '<label class="check" style="margin-top:10px"><input type="checkbox" id="lsVoice"> Gerätestimme liest vor</label></div>' +
+      '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">▶️</span><h2>Start</h2></div>' +
+      '<label class="check"><input type="checkbox" id="lsPrep"> Vorbereitung erledigt: Einverständnis, Ausschlüsse (Epilepsie, Psychose, akute Krise) geklärt, Sitzposition, Ausstieg jederzeit möglich</label>' +
+      '<div class="lab-meta" id="lsEst" style="margin-top:10px"></div>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-primary" id="lsGo" disabled>▶ Sitzung starten</button></div>' +
+      '<div class="lab-status" id="lsStatus" style="margin-top:12px" aria-live="polite">Das Skript beginnt direkt. Rückholung 1 bis 5 ist immer am Ende dabei.</div></div>';
   }
 
   function paneSessions(){
@@ -1669,15 +1794,16 @@ const Lab = (() => {
   function build(){
     root = $("#lab");
     root.innerHTML = tabs() +
-      '<div class="lab-pane" id="pane-sessions" role="tabpanel" aria-labelledby="tab-sessions">' + paneSessions() + '</div>' +
+      '<div class="lab-pane" id="pane-start" role="tabpanel" aria-labelledby="tab-start">' + paneStart() + '</div>' +
+      '<div class="lab-pane" id="pane-sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden>' + paneSessions() + '</div>' +
       '<div class="lab-pane" id="pane-text" role="tabpanel" aria-labelledby="tab-text" hidden>' + paneText() + '</div>' +
       '<div class="lab-pane" id="pane-audio" role="tabpanel" aria-labelledby="tab-audio" hidden>' + paneAudio() + '</div>' +
       '<div class="lab-pane" id="pane-visual" role="tabpanel" aria-labelledby="tab-visual" hidden>' + paneVisual() + '</div>';
     built = true;
     wire();
     drawPreviews();
-    const last = store.get("pho_lab_tab", "sessions");
-    selectTab(["sessions","text","audio","visual"].includes(last) ? last : "sessions");
+    const last = store.get("pho_lab_tab", "start");
+    selectTab(["start","sessions","text","audio","visual"].includes(last) ? last : "start");
   }
 
   function selectTab(id){
@@ -1771,6 +1897,7 @@ const Lab = (() => {
       if (v.length) sel.innerHTML = v.map(x => '<option value="' + esc(x.name) + '"' + (x.name === S.voiceName ? " selected" : "") + '>' + esc(x.name) + '</option>').join("");
     }); }catch(e){}
     wireText();
+    wireStart();
     // Audio-Labor
     $("#aMode").value = S.lab.mode; $("#aMin").value = String(S.lab.mins); $("#aNoise").value = S.lab.noise;
     const bind = (id, vid) => $("#" + id).addEventListener("input", e => {
@@ -1801,6 +1928,65 @@ const Lab = (() => {
         afterStart: () => { if (L.mins > 0 && L.b0 !== L.b1) Engine.setBeat(L.b1, L.mins * 60); } });
     }));
   }
+  /* ----- Live-Start ----- */
+  let lsTimer = 0;
+  function lsRefresh(){
+    const q = $("#lsQuotes"); if (!q) return;
+    const sen = liveSentences(LIVE.text);
+    q.innerHTML = sen.length ? '<b style="font-size:.86rem">Sätze wörtlich im Skript zitieren (max. 4)</b>' + sen.map((x, i) =>
+      '<label class="ls-q"><input type="checkbox" data-q="' + i + '"' + (LIVE.sel.includes(x) ? " checked" : "") + '><span>' + esc(x) + '</span></label>').join("") : "";
+    q.querySelectorAll("[data-q]").forEach(c => c.addEventListener("change", () => {
+      const x = sen[+c.dataset.q];
+      LIVE.sel = LIVE.sel.filter(y => y !== x);
+      if (c.checked){ if (LIVE.sel.length >= 4){ c.checked = false; return; } LIVE.sel.push(x); }
+      saveLive(); lsEst();
+    }));
+    const a = analyse(liveAll());
+    $("#lsAna").textContent = a.n ? a.n + " Wörter. Sprachkanal-Hinweise (grobe Zählung, keine Diagnose): visuell " + a.ch["visuell"] + " · auditiv " + a.ch["auditiv"] + " · kinästhetisch " + a.ch["kinästhetisch"] + ". Häufige Wörter unten, Tippen setzt das Ankerwort." : "Noch kein Text.";
+    $("#lsChips").innerHTML = a.top.map(x => '<button type="button" class="ls-chip" data-w="' + esc(x[0]) + '">' + esc(x[0]) + ' ×' + x[1] + '</button>').join("");
+    $("#lsChips").querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => { LIVE.anchor = b.dataset.w; $("#lsAnchor").value = LIVE.anchor; saveLive(); lsEst(); }));
+    $("#lsLive").innerHTML = LIVE.live.length ? '<b style="font-size:.86rem">Live-Sätze aus der Sitzung</b>' + LIVE.live.map(l => '<div class="ls-line"><time>' + esc(l.t) + '</time>' + esc(l.s) + '</div>').join("") : "";
+    lsEst();
+  }
+  function lsEst(){
+    const b = buildLive(), segs = b.scripts.flatMap(id => SCRIPT[id].segs.map(x => ({ t:x[0], pause:x[1] })));
+    $("#lsEst").textContent = "Ablauf: " + b.scripts.map(id => SCRIPT[id].title).join(" → ") + " · ca. " + Math.round(estTotal(segs, S.rate) / 60) + " Min" + (b.hasUtil ? "" : " · noch keine Utilisation (Ziel, Ort, Ankerwort oder Sätze ergänzen)");
+  }
+  async function wireStart(){
+    const bind = (id, key, lim) => { const e = $("#" + id); e.value = LIVE[key]; e.addEventListener("input", () => { LIVE[key] = e.value; saveLive(); clearTimeout(lsTimer); lsTimer = setTimeout(lsRefresh, 350); }); };
+    bind("lsText", "text"); bind("lsGoal", "goal"); bind("lsPlace", "place"); bind("lsAnchor", "anchor");
+    root.querySelectorAll('input[name="lsVis"]').forEach(r => { r.checked = r.value === LIVE.vis; r.addEventListener("change", () => { LIVE.vis = r.value; saveLive(); }); });
+    if (!root.querySelector('input[name="lsVis"]:checked')){ const f = root.querySelector('input[name="lsVis"]'); f.checked = true; LIVE.vis = f.value; }
+    $("#lsSnd").value = LIVE.snd; $("#lsPath").value = LIVE.path;
+    $("#lsSnd").addEventListener("change", e => { LIVE.snd = e.target.value; saveLive(); });
+    $("#lsPath").addEventListener("change", e => { LIVE.path = e.target.value; saveLive(); lsEst(); });
+    $("#lsVoice").checked = S.voice !== false; $("#lsVoice").addEventListener("change", e => { S.voice = e.target.checked; saveS(); });
+    $("#lsPrep").checked = !!LIVE.prepOk; $("#lsGo").disabled = !LIVE.prepOk;
+    $("#lsPrep").addEventListener("change", e => { LIVE.prepOk = e.target.checked; $("#lsGo").disabled = !e.target.checked; saveLive(); });
+    $("#lsGo").addEventListener("click", () => {
+      if (!LIVE.prepOk) return;
+      if (Player.isOpen()) Player.close();
+      if (Engine.isRunning()) labStop(0.2);
+      const b = buildLive(), segs = buildSegs({ scripts: b.scripts }), L = S.lab;
+      const o = { title: "Live-Sitzung", segs, visual: LIVE.vis, beat: b.beat, noise: "pink", level: 0.16,
+        onNote: (txt, sec) => { LIVE.live.push({ t: fmt(sec), s: txt.slice(0, 200) }); LIVE.live = LIVE.live.slice(-60); saveLive(); lsRefresh(); } };
+      if (LIVE.snd === "none") o.silent = true;
+      else if (LIVE.snd === "noise") o.engine = { mode: "off", noise: "pink", level: 0.2, vol: S.vol, fadeIn: 3 };
+      else o.engine = { mode: LIVE.snd, carrier: 200, beat: beatAt(b.beat, 0), noise: "pink", level: 0.16, vol: S.vol, fadeIn: 3 };
+      Player.start(o);
+    });
+    $("#lsReset").addEventListener("click", e => {
+      const b = e.target;
+      if (!b.dataset.arm){ b.dataset.arm = "1"; b.textContent = "Wirklich löschen? Nochmal klicken"; setTimeout(() => { if (b.isConnected){ delete b.dataset.arm; b.textContent = "Eingaben löschen (neuer Klient)"; } }, 4000); return; }
+      LIVE.text = ""; LIVE.goal = ""; LIVE.place = ""; LIVE.anchor = ""; LIVE.sel = []; LIVE.live = []; LIVE.prepOk = false; saveLive();
+      ["lsText","lsGoal","lsPlace","lsAnchor"].forEach(id => { $("#" + id).value = ""; });
+      $("#lsPrep").checked = false; $("#lsGo").disabled = true;
+      delete b.dataset.arm; b.textContent = "Eingaben löschen (neuer Klient)"; lsRefresh();
+      $("#lsStatus").textContent = "Alle Eingaben gelöscht.";
+    });
+    lsRefresh();
+  }
+
   /* ----- Text-Pane: Import, Lesen, Löschen ----- */
   function renderText(msg){
     const pane = $("#pane-text"); if (!pane) return;
@@ -1915,7 +2101,11 @@ const Lab = (() => {
   return { show };
 })();
 
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#start"){ applyMode("sessions"); const b = document.getElementById("tab-start"); if (b) b.click(); const l = document.getElementById("lab"); if (l) l.scrollIntoView(); }
+});
 window.PHOLab = { show: Lab.show };
+if (location.hash === "#start") setTimeout(() => { const l = document.getElementById("lab"); if (l && !l.hidden) l.scrollIntoView(); }, 150);
 if (document.body.dataset.mode === "sessions") Lab.show(true);
 })();
 

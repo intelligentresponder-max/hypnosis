@@ -77,6 +77,16 @@ Karte oben im Impromptu-Modus, mehrere Klienten, automatisch gespeichert (nur lo
 - **Alternativen geprüft:** Upload auf einen Server (verworfen: Datenschutz, Zahlweg/Hosting offen), Dateien ins Repo (verworfen: öffentlich sichtbar auf GitHub Pages), Word-Import (verworfen: bräuchte Fremdbibliothek, Text einfügen reicht).
 - **Offen:** Sicherungsexport als Datei, Bild/Video-Import.
 
+## Live-Start (neu 10.12.2026)
+- Direktlink: `https://intelligentresponder-max.github.io/hypnosis/#start` öffnet Sessions → „Live-Start“ und springt zum Eingabefeld (Handy: „Zum Home-Bildschirm“).
+- **Vorgespräch im Wortlaut:** Textfeld plus Ziel, Ort/Bild, Ankerwort. Bis zu 4 Sätze des Klienten lassen sich wörtlich im Skript zitieren (Utilisation). Analyse: häufige Wörter (Tippen setzt das Ankerwort) und eine grobe Zählung visuell/auditiv/kinästhetisch, ausdrücklich keine Diagnose.
+- **Medien:** Pendel (4 s Periode), Spirale langsam/schnell, Drift, Fixpunkt, Ringe, Atemkreis, Spirale. Klang: Binaural, Ton-Puls, Rauschen, ohne.
+- **Ablauf:** Kurz (Augenfixation, Utilisation, Rückholung), Standard (+ Körper-Scan), Tief (+ Fraktionierung und Anker). Rückholung ist immer am Ende.
+- **Sicherheitsschranke:** „Sitzung starten“ ist erst nach dem Haken „Vorbereitung erledigt“ aktiv. Der Haken wird mit „Eingaben löschen“ zurückgesetzt, damit er nicht von einem Klienten zum nächsten mitwandert.
+- **Live-Notiz:** Im Player Feld „Klient sagt“, Enter speichert den Satz mit Zeit. Er erscheint danach im Live-Start und in der Analyse.
+- **Daten:** nur im Browser (`pho_live_v1`), nach der Sitzung löschen. Die Webador-Seite enthält keine Klientendaten.
+- **Alternativen geprüft:** Formular in Webador (verworfen: Daten bei Drittanbieter, keine Logik), Tool in Webador einbetten (verworfen: getrennter Browser-Speicher), KI-Auswertung des Wortlauts (verworfen: Daten würden den Browser verlassen).
+
 ## Offene Punkte
 - GitHub Pages Branch/Root bestätigen bzw. aktivieren
 - Favicon aktuell inline als Daten-URI (Spirale wie mindful7777) — bei Bedarf eigene SVG-Datei
