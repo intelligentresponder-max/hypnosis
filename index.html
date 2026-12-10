@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 
 <title>Professional Hypnosis Online · Interaktive Session-Checkliste</title>
@@ -25,9 +25,8 @@
    Hell + Gold-Akzent + dezentes Cyan-Glow). Bewusst nicht auf
    die mindful7777-style.css verlinkt (siehe Entscheidung im
    README) — dieses Repo bleibt eigenständig lauffähig.
-   Playfair (Headlines) · DM Mono (Akzente) · DM Sans (Body)
+   Systemschriften: Georgia (Überschriften) · System-Sans (Fließtext) · Monospace (Akzente), keine Fremd-Server
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
 
 :root{
   --bg:        #F7F4EE;
@@ -40,9 +39,9 @@
   --cyan:      #7ee8fa;
   --cyan-deep: #3FB6A8;
   --ok:        #3f9d6c;
-  --serif: "Playfair Display", Georgia, serif;
-  --sans:  "DM Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  --mono:  "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans:  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono:  ui-monospace, "SFMono-Regular", Menlo, Consolas, "Courier New", monospace;
   --glow-gold: 0 0 0 1px rgba(212,165,116,.35), 0 8px 30px -12px rgba(212,165,116,.5);
   --shadow-card: 0 18px 40px -28px rgba(27,40,69,.5);
   --radius: 16px;

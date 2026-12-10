@@ -49,7 +49,7 @@ Vier Bereiche, alles lokal im Browser, keine Audiodateien im Repo:
 ### Sicherheit
 - Kein Blitzen oder Flackern, bei `prefers-reduced-motion` stark verlangsamt.
 - Warnleiste (Kopfhörer, Straßenverkehr, Epilepsie/Lichtempfindlichkeit, akute Krise); Wake-Lock hält den Bildschirm an, ohne Daten zu senden.
-- Keine Fremd-Skripte, keine externen Audio-/Bildquellen, nur die bestehenden Google Fonts.
+- Keine Fremd-Skripte, keine externen Audio-/Bildquellen, nur Systemschriften (Georgia, System-Sans, Monospace), keine Anfrage an Google.
 
 ### Offen (Sessions-Modus)
 - Gerätestimme klingt je nach Gerät unterschiedlich (iOS/Android gut, Desktop teils roboterhaft). Echte Stimmaufnahmen wären der nächste Qualitätssprung (Proxy oder eigene Aufnahme als lokale Datei).
