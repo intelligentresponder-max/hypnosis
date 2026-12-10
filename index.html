@@ -279,6 +279,9 @@ body[data-mode="sessions"] .bar{justify-content:space-between}
 .pr-ctrl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(247,244,238,.8)}
 .pr-ctrl input[type=range]{accent-color:#D4A574;width:120px}
 @media (max-width:520px){.pl-ctrl input[type=range]{width:78px}.pl-time{margin-left:0;width:100%}}
+.med-row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.med-row:last-child{border-bottom:0}
+.med-row b{word-break:break-word}
 #prep{display:none;margin-bottom:14px}
 body[data-mode="impromptu"] #prep{display:block}
 #prep summary{cursor:pointer;font-family:var(--serif);font-weight:700;font-size:1.06rem;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
@@ -804,7 +807,7 @@ const band = hz => hz < 4 ? "unter Theta (Delta)" : hz < 8 ? "Theta (4–8 Hz)" 
    DATEN · Text-Induktionen
    Jedes Segment: [Sprechtext, Pause danach in Sekunden]
    ============================================================ */
-const SCRIPTS = [
+const BUILTIN_SCRIPTS = [
   { id:"augen", icon:"👁️", title:"Augenfixation", meta:"Kurz-Induktion · Lidschwere",
     segs:[
       ["Setz dich bequem hin. Die Füße stehen fest auf dem Boden, die Arme sind gestützt.", 3],
@@ -893,7 +896,61 @@ const SCRIPTS = [
       ["Gute Nacht.", 20]
     ]}
 ];
-const SCRIPT = Object.fromEntries(SCRIPTS.map(s => [s.id, s]));
+/* ---------- Eigene Skripte (Import, lokal in localStorage) ---------- */
+const CKEY = "pho_custom_scripts_v1", DEFAULT_PAUSE = 5;
+let SCRIPTS = BUILTIN_SCRIPTS.slice(), SCRIPT = {};
+const customScripts = () => store.get(CKEY, []);
+function rebuildScripts(){
+  SCRIPTS = BUILTIN_SCRIPTS.concat(customScripts().map(c => Object.assign({ icon:"📄", meta:"Eigenes Skript", custom:true }, c)));
+  SCRIPT = Object.fromEntries(SCRIPTS.map(s => [s.id, s]));
+}
+rebuildScripts();
+// Absätze (Leerzeile) = Sprechabschnitte; „[Pause 8]“ als eigene Zeile oder am Absatzende = Pause in Sekunden
+function chunkText(p){
+  if (words(p) <= 40) return [p];
+  const sent = p.match(/[^.!?…]+[.!?…]*\s*/g) || [p], out = []; let cur = "";
+  sent.forEach(x => { if (cur && words(cur + x) > 40){ out.push(cur.trim()); cur = ""; } cur += x; });
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function parseScript(raw, fallbackTitle){
+  let t = String(raw).replace(/^﻿/, "").replace(/\r\n?/g, "\n").trim();
+  let title = fallbackTitle || "Eigenes Skript";
+  const h = t.match(/^#{1,3}[ \t]+(.+)\n?/);
+  if (h){ title = h[1].trim(); t = t.slice(h[0].length).trim(); }
+  const num = "(\\d+(?:[.,]\\d+)?)\\s*(?:s|sek|sec|sekunden?)?";
+  const PM = new RegExp("^\\s*[\\[\\(]\\s*(?:pause\\s*[:=]?\\s*)?" + num + "\\s*[\\]\\)]\\s*$", "i");
+  const TAIL = new RegExp("\\s*[\\[\\(]\\s*(?:pause\\s*[:=]?\\s*)?" + num + "\\s*[\\]\\)]\\s*$", "i");
+  const toSec = v => Math.min(120, parseFloat(String(v).replace(",", ".")));
+  const segs = []; let marked = 0;
+  t.split(/\n[ \t]*\n/).forEach(par => {
+    let q = par.trim(); if (!q) return;
+    const mm = q.match(PM);
+    if (mm){ if (segs.length){ segs[segs.length - 1][1] = toSec(mm[1]); marked++; } return; }
+    q = q.replace(/\n+/g, " ").replace(/[ \t]{2,}/g, " ");
+    let pause = DEFAULT_PAUSE;
+    const tm = q.match(TAIL);
+    if (tm){ pause = toSec(tm[1]); q = q.slice(0, tm.index).trim(); marked++; }
+    if (!q) return;
+    const parts = chunkText(q);
+    parts.forEach((x, i) => segs.push([x, i === parts.length - 1 ? pause : 1.2]));
+  });
+  return { title: title.slice(0, 80), segs: segs.slice(0, 400), marked };
+}
+function addCustom(r){
+  const list = customScripts();
+  list.push({ id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: r.title, segs: r.segs, added: Date.now() });
+  store.set(CKEY, list.slice(-60));
+  rebuildScripts();
+}
+function removeCustom(id){ store.set(CKEY, customScripts().filter(c => c.id !== id)); rebuildScripts(); }
+async function decodeText(file){
+  const buf = await file.arrayBuffer(), b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder("utf-16le").decode(buf);
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder("utf-16be").decode(buf);
+  const u = new TextDecoder("utf-8").decode(buf);
+  return u.indexOf("�") >= 0 ? new TextDecoder("windows-1252").decode(buf) : u;
+}
 
 /* ============================================================
    DATEN · Kombinierte Sessions (Sprechtext + Klang + Visual)
@@ -956,10 +1013,42 @@ const estTotal = (segs, rate) => segs.reduce((a, s) => a + estSeg(s, rate), 0);
              (wirkt auch über Lautsprecher)
    Rauschen: rosa oder braun, nahtlos geloopt
    ============================================================ */
+/* ============================================================
+   MEINE AUDIOS (IndexedDB, nur in diesem Browser)
+   ============================================================ */
+const Media = (() => {
+  const DBN = "pho_media_v1", ST = "files";
+  let dbp = null;
+  function open(){
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error("Dieser Browser erlaubt keine lokale Dateispeicherung."));
+      const r = indexedDB.open(DBN, 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore(ST, { keyPath: "id" }); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => { dbp = null; rej(r.error || new Error("Speicher nicht verfügbar")); };
+    });
+    return dbp;
+  }
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction(ST, mode); let rq;
+    try{ rq = fn(t.objectStore(ST)); }catch(e){ return rej(e); }
+    t.oncomplete = () => res(rq && rq.result);
+    t.onerror = () => rej(t.error || new Error("Speichern fehlgeschlagen"));
+    t.onabort = () => rej(t.error || new Error("Speicher voll oder blockiert"));
+  }));
+  return {
+    add: f => tx("readwrite", st => st.put({ id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: f.name, type: f.type || "audio/mpeg", size: f.size, added: Date.now(), blob: f })),
+    list: () => tx("readonly", st => st.getAll()).then(a => (a || []).sort((x, y) => y.added - x.added)),
+    get: id => tx("readonly", st => st.get(id)),
+    remove: id => tx("readwrite", st => st.delete(id))
+  };
+})();
+
 const Engine = (() => {
   let ctx = null, master = null, toneGain = null, noiseGain = null;
   let oscL = null, oscR = null, lfo = null, lfoDepth = null, pulse = null, noiseSrc = null;
-  let userEl = null, userSrc = null, userGain = null;
+  let userEl = null, userSrc = null, userGain = null, userUrl = null;
   let cur = null, running = false;
 
   function ensure(){
@@ -1009,7 +1098,8 @@ const Engine = (() => {
   function stopNodes(){
     [oscL, oscR, lfo, noiseSrc].forEach(n => { try{ n && n.stop(); }catch(e){} });
     [oscL, oscR, lfo, lfoDepth, pulse, toneGain, noiseGain, noiseSrc, userGain, userSrc].forEach(n => { try{ n && n.disconnect(); }catch(e){} });
-    if (userEl){ try{ userEl.pause(); }catch(e){} userEl = null; }
+    if (userEl){ try{ userEl.onended = null; userEl.onerror = null; userEl.pause(); }catch(e){} userEl = null; }
+    if (userUrl){ try{ URL.revokeObjectURL(userUrl); }catch(e){} userUrl = null; }
     userSrc = null; userGain = null;
     oscL = oscR = lfo = lfoDepth = pulse = toneGain = noiseGain = noiseSrc = null;
   }
@@ -1061,13 +1151,16 @@ const Engine = (() => {
     if (cur.file){
       try{
         userEl = new Audio();
-        userEl.src = URL.createObjectURL(cur.file);
-        userEl.loop = true;
+        userUrl = URL.createObjectURL(cur.file);
+        userEl.src = userUrl;
+        userEl.loop = cur.loop !== false;
+        userEl.onended = () => { if (cur && cur.onended) cur.onended(); };
+        userEl.onerror = () => { if (cur && cur.onerror) cur.onerror(); };
         userSrc = ac.createMediaElementSource(userEl);
         userGain = ac.createGain(); userGain.gain.value = 0.9;
         userSrc.connect(userGain); userGain.connect(master);
-        userEl.play().catch(() => {});
-      }catch(e){ userEl = null; }
+        userEl.play().catch(() => { if (cur && cur.onerror) cur.onerror(); });
+      }catch(e){ userEl = null; if (cur && cur.onerror) cur.onerror(); }
     }
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(0, now);
@@ -1126,7 +1219,8 @@ const Engine = (() => {
     stopNodes();
     running = false;
   }
-  return { start, stop, setBeat, currentBeat, setVolume, setNoiseLevel, pause, resume, supported, isRunning: () => running };
+  function fileInfo(){ return userEl ? { t: userEl.currentTime || 0, d: isFinite(userEl.duration) ? userEl.duration : 0 } : null; }
+  return { start, stop, setBeat, currentBeat, fileInfo, setVolume, setNoiseLevel, pause, resume, supported, isRunning: () => running };
 })();
 
 /* ============================================================
@@ -1287,8 +1381,12 @@ const Player = (() => {
     if (!paused){ t += dt; segT += dt; tRun += dt; }
     Visuals[vis](g, window.innerWidth, window.innerHeight, t, { speed, dim: opts.dim, breathIn: breath.breathIn, breathOut: breath.breathOut });
     if (opts.free){
-      timeEl.textContent = fmt(tRun) + (opts.limit ? " / " + fmt(opts.limit) : "");
-      if (opts.limit) progEl.style.width = clamp(tRun / opts.limit * 100, 0, 100) + "%";
+      const fi = opts.engine && opts.engine.file ? Engine.fileInfo() : null;
+      if (fi && fi.d){ timeEl.textContent = fmt(fi.t) + " / " + fmt(fi.d); progEl.style.width = clamp(fi.t / fi.d * 100, 0, 100) + "%"; }
+      else {
+        timeEl.textContent = fmt(tRun) + (opts.limit ? " / " + fmt(opts.limit) : "");
+        if (opts.limit) progEl.style.width = clamp(tRun / opts.limit * 100, 0, 100) + "%";
+      }
     } else {
       const done = finished ? total : cum + Math.min(segT, curEst);
       progEl.style.width = clamp(done / (total || 1) * 100, 0, 100) + "%";
@@ -1393,7 +1491,8 @@ const Player = (() => {
     try{ wake && wake.release(); }catch(e){} wake = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  return { start, close, togglePause, isOpen: () => open };
+  function ended(msg){ if (!open) return; finished = true; showCap(msg || "Audio beendet."); pauseBtn.hidden = true; closeBtn.textContent = "Schließen ✕"; }
+  return { start, close, togglePause, ended, isOpen: () => open };
 })();
 
 /* ============================================================
@@ -1486,6 +1585,7 @@ const Lab = (() => {
       '<label class="field"><b>Stimme</b><select id="sVoiceName">' + vOpts + '</select></label>' +
       '<label class="field"><b>Sprechtempo <span id="sRateV">' + S.rate.toFixed(2) + '</span></b><input type="range" id="sRate" min="0.6" max="1.1" step="0.05" value="' + S.rate + '"></label>' +
       '<label class="check"><input type="checkbox" id="sCaps"' + (S.caps ? " checked" : "") + '> Untertitel einblenden</label>' +
+      '<label class="check"><input type="checkbox" id="sWake"' + (S.wake !== false ? " checked" : "") + '> Bei „Als Session“ Rückholung 1 bis 5 anhängen</label>' +
       '<label class="field"><b>Beat-Art</b><select id="sBeat"><option value="binaural">Binaural (Kopfhörer)</option><option value="iso">Ton-Puls (ohne Kopfhörer)</option><option value="off">Aus (nur Rauschen)</option></select></label>' +
       '</div><p class="lab-note" style="margin-top:12px">Ohne Stimme laufen die Untertitel im Sprechtempo mit. So kannst du den Text auch selbst live sprechen. Zeitangaben sind Schätzungen und hängen vom Sprechtempo ab.</p></div>' +
       SESSIONS.map(s =>
@@ -1495,17 +1595,30 @@ const Lab = (() => {
         '<div class="lab-actions"><button type="button" class="btn btn-primary" data-start-session="' + s.id + '">▶ Starten</button></div></div>').join("");
   }
 
+  function importCard(){
+    return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">📥</span><h2>Eigene Skripte importieren</h2></div>' +
+      '<p>Textdateien (.txt, .md) vom PC wählen, auch mehrere auf einmal, oder Text einfügen. Skripte bleiben nur in diesem Browser. Word-Dateien: Text kopieren und hier einfügen oder als .txt speichern.</p>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-primary" id="impPick">Dateien wählen</button><button type="button" class="btn" id="impPasteToggle" aria-expanded="false">Text einfügen</button>' +
+      '<input type="file" id="impFiles" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple hidden></div>' +
+      '<div id="impPaste" hidden style="margin-top:12px"><label class="field"><b>Titel</b><input type="text" id="impTitle" maxlength="80" placeholder="z. B. Treppe nach unten" style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></label>' +
+      '<label class="field" style="margin-top:10px"><b>Skript-Text</b><textarea id="impText" rows="8" style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical"></textarea></label>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-primary" id="impPasteSave">Als Skript speichern</button></div></div>' +
+      '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;font-size:.88rem;min-height:36px">So wird der Text eingelesen</summary>' +
+      '<p>Jeder Absatz (Leerzeile dazwischen) wird ein Sprechabschnitt. Pausen setzt du mit „[Pause 8]“ als eigene Zeile oder am Ende des Absatzes, ohne Angabe gelten ' + DEFAULT_PAUSE + ' Sekunden. Eine erste Zeile mit „# Titel“ setzt den Titel, sonst gilt der Dateiname. Lange Absätze werden an Satzenden geteilt.</p></details>' +
+      '<div class="lab-status" id="impStatus" style="margin-top:12px" aria-live="polite">Noch nichts importiert.</div></div>';
+  }
   function paneText(){
-    return '<p class="lab-note">Zum Vorlesen, Anzeigen oder als Live-Prompter. Jedes Skript lässt sich auch einzeln als Session mit Visual starten.</p>' +
+    return importCard() + '<p class="lab-note">Zum Vorlesen, Anzeigen oder als Live-Prompter. Jedes Skript lässt sich auch einzeln als Session mit Visual starten.</p>' +
       SCRIPTS.map(s => {
         const mins = Math.max(1, Math.round(estTotal(s.segs.map(x => ({ t:x[0], pause:x[1] })), S.rate) / 60));
         return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">' + s.icon + '</span><h2>' + esc(s.title) + '</h2></div>' +
-          '<div class="lab-meta">' + esc(s.meta) + ' · ca. <span data-tmin="' + s.id + '">' + mins + '</span> Min</div>' +
+          '<div class="lab-meta">' + esc(s.meta) + ' · ca. <span data-tmin="' + s.id + '">' + mins + '</span> Min · ' + s.segs.length + ' Abschnitte</div>' +
           '<div class="lab-actions">' +
           '<button type="button" class="btn" data-read="' + s.id + '">Lesen</button>' +
           '<button type="button" class="btn" data-prompt="' + s.id + '">Prompter</button>' +
           '<button type="button" class="btn" data-one="' + s.id + '">Als Session</button>' +
-          '<button type="button" class="btn" data-copy="' + s.id + '">Kopieren</button></div>' +
+          '<button type="button" class="btn" data-copy="' + s.id + '">Kopieren</button>' +
+          (s.custom ? '<button type="button" class="btn btn-danger" data-delscript="' + s.id + '">Löschen</button>' : '') + '</div>' +
           '<div class="lab-read" id="read-' + s.id + '">' + s.segs.map(x => '<p>' + esc(x[0]) + '</p><p class="rp">· · · Pause ' + x[1] + ' s</p>').join("") + '</div></div>';
       }).join("");
   }
@@ -1523,13 +1636,20 @@ const Lab = (() => {
       '<label class="field"><b>Rauschen</b><select id="aNoise"><option value="none">kein</option><option value="pink">Rosa</option><option value="brown">Braun</option></select></label>' +
       '<label class="field"><b>Rauschpegel</b><input type="range" id="aLevel" min="0" max="0.5" step="0.01" value="' + L.level + '"></label>' +
       '<label class="field"><b>Lautstärke</b><input type="range" id="aVol" min="0" max="1" step="0.01" value="' + L.vol + '"></label>' +
-      '<label class="field"><b>Eigene Audiodatei (optional, bleibt lokal)</b><input type="file" id="aFile" accept="audio/*"></label>' +
+      '<label class="field"><b>Eigenes Audio als Klangbett (aus „Meine Audios“)</b><select id="aBed"><option value="">keins</option></select></label>' +
       '</div>' +
       '<div class="chips" style="margin-top:14px" id="aPresets">' +
       [["Beta 18 · fokussiert",18,18,0],["Alpha 10 · ruhig wach",10,10,0],["Theta 6 · tief",6,6,0],["Beta → Alpha · 10 Min",15,10,10],["Alpha → Theta · 15 Min",11,6,15]]
         .map(p => '<button type="button" class="chip" style="cursor:pointer;min-height:36px" data-preset="' + p.slice(1).join(",") + '">' + p[0] + '</button>').join("") + '</div>' +
       '<div class="lab-actions"><button type="button" class="btn btn-primary" id="aStart">▶ Starten</button><button type="button" class="btn" id="aStop" disabled>■ Stoppen</button></div>' +
-      '<div class="lab-status" id="aStatus" style="margin-top:12px" aria-live="polite">Bereit. Aktueller Bereich: ' + band(L.b0) + '</div></div>';
+      '<div class="lab-status" id="aStatus" style="margin-top:12px" aria-live="polite">Bereit. Aktueller Bereich: ' + band(L.b0) + '</div></div>' +
+      '<div class="lab-card" id="mediaCard"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🎵</span><h2>Meine Audios</h2></div>' +
+      '<p>MP3, WAV, M4A, OGG oder FLAC vom PC importieren. Die Dateien werden nur in diesem Browser gespeichert, nicht hochgeladen, und bleiben bis du sie löschst. Behalte die Originale auf dem PC, falls Browser-Daten gelöscht werden.</p>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-primary" id="medPick">Audiodateien wählen</button>' +
+      '<label class="field" style="min-width:150px"><b>Visual</b><select id="medVis" aria-label="Visual für Audio-Wiedergabe">' + VISUALS.map(v => '<option value="' + v.id + '">' + v.title + '</option>').join("") + '</select></label>' +
+      '<input type="file" id="medFiles" accept="audio/*,.mp3,.wav,.m4a,.ogg,.oga,.flac,.aac,.opus" multiple hidden></div>' +
+      '<div id="medList" style="margin-top:12px"></div>' +
+      '<div class="lab-status" id="medStatus" style="margin-top:12px" aria-live="polite">Noch keine Audios.</div></div>';
   }
 
   function paneVisual(){
@@ -1578,7 +1698,7 @@ const Lab = (() => {
     Player.start({ title: sess.title, segs: buildSegs(sess), visual: sess.visual, beat: sess.beat, noise: sess.noise, level: sess.level, sleep: !!sess.sleep, dim: !!sess.dim });
   }
   function startScript(id){
-    const sc = SCRIPT[id], withEnd = id !== "rueck" && id !== "schlaf";
+    const sc = SCRIPT[id], withEnd = S.wake !== false && id !== "rueck" && id !== "schlaf";
     const scripts = withEnd ? [id, "rueck"] : [id];
     startSession({ title: sc.title, scripts, visual: id === "atem" ? "breath" : id === "schlaf" ? "rings" : "point", beat: id === "schlaf" ? [[0,8],[1,4]] : [[0,12],[0.7,8],[1,13]], noise: "pink", level: 0.14, sleep: id === "schlaf", dim: id === "schlaf" });
   }
@@ -1606,11 +1726,13 @@ const Lab = (() => {
     $("#aStart").disabled = false; $("#aStop").disabled = true;
     $("#aStatus").textContent = "Gestoppt.";
   }
-  function labStart(){
+  async function labStart(){
     if (!Engine.supported()){ $("#aStatus").textContent = "Dieser Browser unterstützt Web Audio nicht."; return; }
     if (Player.isOpen()) Player.close();
     labReadCfg();
-    const L = S.lab, file = $("#aFile").files && $("#aFile").files[0] || null;
+    const L = S.lab; let file = null;
+    const bed = $("#aBed").value;
+    if (bed){ try{ const rec = await Media.get(bed); file = rec ? rec.blob : null; }catch(e){ file = null; } if (!file) $("#aStatus").textContent = "Das gewählte Audio ließ sich nicht laden, Start ohne Klangbett."; }
     const ramp = L.mins > 0 && L.b0 !== L.b1;
     const ok = Engine.start({ mode: L.mode, carrier: L.carrier, beat: L.b0, noise: L.noise, level: L.level, vol: L.vol, fadeIn: 3, file });
     if (!ok){ $("#aStatus").textContent = "Audio konnte nicht gestartet werden."; return; }
@@ -1640,6 +1762,7 @@ const Lab = (() => {
     $("#sRate").addEventListener("input", e => { S.rate = +e.target.value; $("#sRateV").textContent = S.rate.toFixed(2); saveS(); });
     $("#sRate").addEventListener("change", refreshTimes);
     $("#sCaps").addEventListener("change", e => { S.caps = e.target.checked; saveS(); });
+    $("#sWake").addEventListener("change", e => { S.wake = e.target.checked; saveS(); });
     $("#sBeat").value = S.beat;
     $("#sBeat").addEventListener("change", e => { S.beat = e.target.value; saveS(); });
     root.querySelectorAll("[data-start-session]").forEach(b => b.addEventListener("click", () => startSession(SESSION[b.dataset.startSession])));
@@ -1647,14 +1770,7 @@ const Lab = (() => {
       const sel = $("#sVoiceName"); if (!sel) return; const v = Voice.voices();
       if (v.length) sel.innerHTML = v.map(x => '<option value="' + esc(x.name) + '"' + (x.name === S.voiceName ? " selected" : "") + '>' + esc(x.name) + '</option>').join("");
     }); }catch(e){}
-    // Text
-    root.querySelectorAll("[data-read]").forEach(b => b.addEventListener("click", () => {
-      const box = $("#read-" + b.dataset.read); box.classList.toggle("open");
-      b.textContent = box.classList.contains("open") ? "Ausblenden" : "Lesen";
-    }));
-    root.querySelectorAll("[data-prompt]").forEach(b => b.addEventListener("click", () => Prompter.start(SCRIPT[b.dataset.prompt])));
-    root.querySelectorAll("[data-one]").forEach(b => b.addEventListener("click", () => startScript(b.dataset.one)));
-    root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, b)));
+    wireText();
     // Audio-Labor
     $("#aMode").value = S.lab.mode; $("#aMin").value = String(S.lab.mins); $("#aNoise").value = S.lab.noise;
     const bind = (id, vid) => $("#" + id).addEventListener("input", e => {
@@ -1675,6 +1791,7 @@ const Lab = (() => {
       labReadCfg();
       $("#aStatus").textContent = "Voreinstellung gesetzt: " + band(b0) + (b0 !== b1 ? " → " + band(b1) : "");
     }));
+    wireMedia();
     // Visuals
     root.querySelectorAll("[data-vis]").forEach(b => b.addEventListener("click", () => {
       const v = VISUALS.find(x => x.id === b.dataset.vis), br = $("#vBreath").value.split(",").map(Number), lim = +$("#vLimit").value;
@@ -1683,6 +1800,104 @@ const Lab = (() => {
         engine: { mode: L.mode, carrier: L.carrier, beat: L.b0, noise: L.noise, level: L.level, vol: L.vol, fadeIn: 3 },
         afterStart: () => { if (L.mins > 0 && L.b0 !== L.b1) Engine.setBeat(L.b1, L.mins * 60); } });
     }));
+  }
+  /* ----- Text-Pane: Import, Lesen, Löschen ----- */
+  function renderText(msg){
+    const pane = $("#pane-text"); if (!pane) return;
+    pane.innerHTML = paneText(); wireText();
+    if (msg) $("#impStatus").textContent = msg;
+  }
+  function wireText(){
+    const pane = $("#pane-text");
+    pane.querySelectorAll("[data-read]").forEach(b => b.addEventListener("click", () => {
+      const box = $("#read-" + b.dataset.read); box.classList.toggle("open");
+      b.textContent = box.classList.contains("open") ? "Ausblenden" : "Lesen";
+    }));
+    pane.querySelectorAll("[data-prompt]").forEach(b => b.addEventListener("click", () => Prompter.start(SCRIPT[b.dataset.prompt])));
+    pane.querySelectorAll("[data-one]").forEach(b => b.addEventListener("click", () => startScript(b.dataset.one)));
+    pane.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, b)));
+    pane.querySelectorAll("[data-delscript]").forEach(b => b.addEventListener("click", () => {
+      if (!b.dataset.arm){ b.dataset.arm = "1"; b.textContent = "Wirklich? Nochmal klicken"; setTimeout(() => { if (b.isConnected){ delete b.dataset.arm; b.textContent = "Löschen"; } }, 4000); return; }
+      removeCustom(b.dataset.delscript); renderText("Skript gelöscht.");
+    }));
+    $("#impPick").addEventListener("click", () => $("#impFiles").click());
+    $("#impFiles").addEventListener("change", async e => { const fl = Array.from(e.target.files || []); e.target.value = ""; if (fl.length) await importFiles(fl); });
+    $("#impPasteToggle").addEventListener("click", e => {
+      const box = $("#impPaste"); box.hidden = !box.hidden; e.target.setAttribute("aria-expanded", String(!box.hidden));
+      if (!box.hidden) $("#impText").focus();
+    });
+    $("#impPasteSave").addEventListener("click", () => {
+      const txt = $("#impText").value, ti = $("#impTitle").value.trim();
+      const r = parseScript(txt, ti || "Eigenes Skript");
+      if (ti) r.title = ti;
+      if (!r.segs.length){ $("#impStatus").textContent = "Kein Text gefunden. Bitte Text einfügen."; return; }
+      addCustom(r);
+      renderText("Gespeichert: „" + r.title + "“ (" + r.segs.length + " Abschnitte, " + r.marked + " Pausen-Marker).");
+    });
+  }
+  async function importFiles(files){
+    const ok = [], bad = [];
+    for (const f of files){
+      const isText = /\.(txt|md|markdown)$/i.test(f.name) || /^text\//.test(f.type);
+      if (!isText){ bad.push(f.name + (/\.docx?$/i.test(f.name) ? " (Word: als .txt speichern oder Text einfügen)" : " (Format nicht unterstützt)")); continue; }
+      if (f.size > 300 * 1024){ bad.push(f.name + " (größer als 300 KB)"); continue; }
+      try{
+        const r = parseScript(await decodeText(f), f.name.replace(/\.[^.]+$/, ""));
+        if (!r.segs.length){ bad.push(f.name + " (kein Text gefunden)"); continue; }
+        addCustom(r); ok.push(r);
+      }catch(e){ bad.push(f.name + " (nicht lesbar)"); }
+    }
+    let msg = ok.length ? ok.length + " Skript" + (ok.length > 1 ? "e" : "") + " importiert: " + ok.map(r => "„" + r.title + "“ (" + r.segs.length + " Abschnitte, " + r.marked + " Pausen-Marker)").join("; ") + "." : "Nichts importiert.";
+    if (bad.length) msg += " Übersprungen: " + bad.join("; ") + ".";
+    renderText(msg);
+  }
+
+  /* ----- Medien-Bibliothek ----- */
+  const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB";
+  async function renderLib(msg){
+    const list = $("#medList"), bed = $("#aBed"); if (!list) return;
+    let items = [];
+    try{ items = await Media.list(); }catch(e){ $("#medStatus").textContent = "Lokale Speicherung nicht verfügbar: " + e.message; return; }
+    list.innerHTML = items.length ? items.map(m =>
+      '<div class="med-row"><div><b>' + esc(m.name) + '</b><div class="lab-meta">' + mb(m.size) + ' · gespeichert ' + new Date(m.added).toLocaleDateString("de-DE") + '</div></div>' +
+      '<div class="lab-actions" style="margin:0"><button type="button" class="btn btn-primary" data-mplay="' + m.id + '">▶ Mit Visual</button><button type="button" class="btn btn-danger" data-mdel="' + m.id + '">Löschen</button></div></div>').join("") : "";
+    const keep = S.lab.bed || "";
+    bed.innerHTML = '<option value="">keins</option>' + items.map(m => '<option value="' + m.id + '"' + (m.id === keep ? " selected" : "") + '>' + esc(m.name) + '</option>').join("");
+    if (!items.some(m => m.id === keep)){ S.lab.bed = ""; }
+    $("#medStatus").textContent = msg || (items.length ? items.length + " Audio" + (items.length > 1 ? "s" : "") + " gespeichert, zusammen " + mb(items.reduce((a, m) => a + m.size, 0)) + "." : "Noch keine Audios.");
+  }
+  function wireMedia(){
+    $("#medPick").addEventListener("click", () => $("#medFiles").click());
+    $("#aBed").addEventListener("change", e => { S.lab.bed = e.target.value; saveS(); });
+    $("#medFiles").addEventListener("change", async e => {
+      const fl = Array.from(e.target.files || []); e.target.value = ""; if (!fl.length) return;
+      const okN = [], bad = [];
+      $("#medStatus").textContent = "Speichere …";
+      for (const f of fl){
+        const isAudio = /^audio\//.test(f.type) || /\.(mp3|wav|m4a|ogg|oga|flac|aac|opus)$/i.test(f.name);
+        if (!isAudio){ bad.push(f.name + " (kein Audioformat)"); continue; }
+        if (f.size > 300 * 1024 * 1024){ bad.push(f.name + " (größer als 300 MB)"); continue; }
+        try{ await Media.add(f); okN.push(f.name); }catch(err){ bad.push(f.name + " (" + (err && err.message || "Fehler") + ")"); }
+      }
+      try{ if (okN.length && navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e2){}
+      await renderLib((okN.length ? okN.length + " gespeichert. " : "Nichts gespeichert. ") + (bad.length ? "Übersprungen: " + bad.join("; ") + "." : ""));
+    });
+    $("#medList").addEventListener("click", async e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.mdel){
+        if (!b.dataset.arm){ b.dataset.arm = "1"; b.textContent = "Wirklich? Nochmal klicken"; setTimeout(() => { if (b.isConnected){ delete b.dataset.arm; b.textContent = "Löschen"; } }, 4000); return; }
+        try{ await Media.remove(b.dataset.mdel); }catch(err){}
+        await renderLib("Audio gelöscht.");
+      } else if (b.dataset.mplay){
+        let rec = null; try{ rec = await Media.get(b.dataset.mplay); }catch(err){}
+        if (!rec){ $("#medStatus").textContent = "Audio ließ sich nicht laden."; return; }
+        if (Engine.isRunning()) labStop(0.2);
+        Player.start({ title: rec.name.replace(/\.[^.]+$/, ""), free: true, visual: $("#medVis").value, silent: false,
+          engine: { mode: "off", noise: "none", vol: 0.9, fadeIn: 0.6, loop: false, file: rec.blob,
+                    onended: () => Player.ended("Audio beendet."), onerror: () => Player.ended("Datei ließ sich nicht abspielen (Format?). Versuche MP3 oder WAV.") } });
+      }
+    });
+    renderLib();
   }
   function refreshTimes(){
     root.querySelectorAll("[data-smin]").forEach(n => { n.textContent = sessionMinutes(SESSION[n.dataset.smin]); });

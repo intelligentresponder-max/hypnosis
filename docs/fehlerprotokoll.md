@@ -18,5 +18,12 @@ Jeder einmal gemachte Fehler kommt hier rein, mit Ursache und Gegenmaßnahme.
 | 5 | Beim Klientenwechsel überschrieb der Alias des alten Klienten den des neuen | Der Browser feuert beim Entfernen eines fokussierten Feldes noch ein `change`-Ereignis, zu dem Zeitpunkt war schon der neue Klient aktiv | Formular merkt sich seine Klienten-ID (`data-rid`, erst nach dem Neuaufbau gesetzt), offene Eingabe wird vor Wechsel/Neu/Löschen per `blur()` gesichert | Bei Formularen mit Datensatzwechsel immer Datensatz-ID am Formular führen, nie „aktuellen Datensatz“ global lesen. Test: Feld tippen, ohne Verlassen Klient wechseln, Speicher prüfen |
 | 6 | Stufennamen unter der Kurve abgeschnitten | Feste Kürzung auf 9 Zeichen | Eigene Kurzbezeichnungen | Chart-Beschriftungen immer per Screenshot mobil prüfen |
 
+## 2026-12-10 · Import
+
+| # | Fehler | Ursache | Fix | Gegenmaßnahme |
+|---|--------|---------|-----|---------------|
+| 7 | Test „Skript gespeichert“ schlug fehl, Code war korrekt | Selektor „Eigen“ passte auch auf die Überschrift „Eigene Skripte importieren“ | Exakter Selektor | Testselektoren exakt (Regex mit ^$) formulieren, sonst falscher Alarm oder falsches Bestehen |
+| 8 | Risiko: Import ohne Persistenz-Hinweis wirkt wie sicher gespeichert | Browserdaten können gelöscht werden | Hinweis in der Oberfläche und README: Originale behalten, gleicher Browser | Lokale Speicherung immer mit Hinweis auf Verlustfälle zeigen |
+
 ## Alternativen geprüft
 Siehe README, Abschnitt „Alternativen geprüft (Sessions-Modus)“.

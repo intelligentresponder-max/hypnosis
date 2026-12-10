@@ -70,6 +70,13 @@ Karte oben im Impromptu-Modus, mehrere Klienten, automatisch gespeichert (nur lo
 - Datenschutz: keine Server-Speicherung, keine Übertragung. Daten sind gesundheitsnah, deshalb Alias nutzen und nach der Sitzung löschen. Browser-Daten löschen entfernt auch die Klienten.
 - Alternative geprüft: Speicherung in Google Sheets/Cloud wäre bequemer über Geräte hinweg, verletzt aber die Datensparsamkeit (Auftragsverarbeitung, Einwilligung). Verworfen. Geräteübergreifend bleibt nur der Text-Export.
 
+## Import: eigene Skripte und Audios (neu 10.12.2026)
+- **Skripte** (Sessions → Text-Induktionen → „Eigene Skripte importieren“): .txt/.md vom PC (mehrere gleichzeitig) oder Text einfügen. Absatz = Sprechabschnitt, `[Pause 8]` als eigene Zeile oder am Absatzende = Pause in Sekunden (sonst 5 s), `# Titel` in der ersten Zeile, sonst Dateiname. Lange Absätze werden an Satzenden geteilt. UTF-8, UTF-16 und Windows-1252 werden erkannt. Max. 300 KB je Datei. Speicherort: localStorage `pho_custom_scripts_v1`.
+- **Audios** (Audio-Labor → „Meine Audios“): MP3/WAV/M4A/OGG/FLAC, in IndexedDB `pho_media_v1` (nur dieser Browser, nichts wird hochgeladen). „▶ Mit Visual“ spielt die Datei einmal mit gewähltem Visual, oder sie dient als Klangbett im Audio-Labor.
+- **Wichtig:** Daten liegen im Browserprofil. Immer denselben Browser (kein privates Fenster), Websitedaten nicht löschen. Originale auf dem PC behalten.
+- **Alternativen geprüft:** Upload auf einen Server (verworfen: Datenschutz, Zahlweg/Hosting offen), Dateien ins Repo (verworfen: öffentlich sichtbar auf GitHub Pages), Word-Import (verworfen: bräuchte Fremdbibliothek, Text einfügen reicht).
+- **Offen:** Sicherungsexport als Datei, Bild/Video-Import.
+
 ## Offene Punkte
 - GitHub Pages Branch/Root bestätigen bzw. aktivieren
 - Favicon aktuell inline als Daten-URI (Spirale wie mindful7777) — bei Bedarf eigene SVG-Datei
