@@ -913,6 +913,18 @@ const BUILTIN_SCRIPTS = [
       ["Finger öffnen. Jetzt der Test: Löse den Anker aus, ohne an das Bild zu denken, und achte darauf, ob ein Hauch der Ruhe zurückkommt.", 12],
       ["Bewerte noch einmal von null bis zehn. Notier beide Zahlen. Der Unterschied ist dein Messwert.", 6]
     ]},
+  { id:"casting", icon:"📸", title:"Casting-Auftritt · Sneaks4Seek", meta:"Impromptu · Kamera-Ruhe · Stand und Präsenz · ca. 4 Min",
+    segs:[
+      ["Du stehst gleich vor der Kamera. Stell die Füße hüftbreit auf, die Knie weich. Das ist dein Stand.", 5],
+      ["Atme tief ein … und lang aus. Beim Ausatmen sinken die Schultern, der Kiefer wird locker.", 7],
+      ["Spür beide Fußsohlen im Schuh: Ferse, Ballen, Zehen. Du trägst dieses Paar. Es trägt dich.", 8],
+      ["Dein Atem ist ruhig, dein Puls wird gleichmäßig. Das ist messbar: Wenn du magst, zähl vier ein, sechs aus.", 10],
+      ["Jetzt der Anker: Daumen und Zeigefinger zusammen. Dabei ist dein Stand sicher und dein Blick ruhig.", 7],
+      ["Geh in Gedanken die erste Pose durch. Gewicht auf ein Bein, der Schuh im Blick der Kamera. Du siehst, wie du dastehst, ruhig und klar.", 10],
+      ["Wechsel die Pose: Schritt, Drehung, Stopp. Jede Bewegung beginnt im Atem und endet im Stand.", 10],
+      ["Wenn vor der Kamera Nervosität auftaucht, löst du den Anker aus und atmest einmal lang aus. Dein Körper kennt diesen Weg.", 8],
+      ["Bleib noch zwei Atemzüge in diesem Stand. Gleich holen wir dich vollständig zurück.", 8]
+    ]},
   { id:"reorient", icon:"🧭", title:"Sanfte Re-Orientierung", meta:"Sicherheits-Fallback · nicht vertiefen",
     segs:[
       ["Wir halten kurz an. Du bist hier, in diesem Raum, und du bist sicher.", 4],
@@ -1692,6 +1704,7 @@ const ANL = {
   fokus:      ["Fokus und Leistung",    { path:"kurz", vis:"pendel",     snd:"iso" }],
   selbst:     ["Selbstvertrauen",       { path:"std",  vis:"point",      snd:"binaural" }],
   gewohnheit: ["Gewohnheit ändern",     { path:"std",  vis:"spiralslow", snd:"binaural" }],
+  casting:    ["Casting Schuhmodel (Sneaks4Seek)", { path:"kurz", vis:"point", snd:"iso" }],
   anderes:    ["Anderes Anliegen",      { path:"std",  vis:"spiralslow", snd:"binaural" }]
 };
 function lsScreen(){
@@ -1715,7 +1728,7 @@ function parseOnboarding(raw){
   const g = (...ks) => { for (const k of ks) if (f[k]) return f[k].trim(); return ""; };
   const out = { alias: g("alias", "kuerzel", "name"), ziel: g("ziel"), ort: g("ort", "bild"), anker: g("ankerwort", "anker"), wortlaut: g("wortlaut", "vorgespraech", "vorgespräch") };
   const an = g("anliegen", "thema").toLowerCase();
-  out.anliegen = !an ? "" : /schlaf|einschlaf/.test(an) ? "schlaf" : /fokus|leistung|konzentr/.test(an) ? "fokus" : /selbstvertrau|selbstbewusst|selbstwert/.test(an) ? "selbst" : /gewohn|rauch|nasch/.test(an) ? "gewohnheit" : /ruhe|stress|anspann|entspann/.test(an) ? "ruhe" : "anderes";
+  out.anliegen = !an ? "" : /casting|model|shooting|kamera/.test(an) ? "casting" : /schlaf|einschlaf/.test(an) ? "schlaf" : /fokus|leistung|konzentr/.test(an) ? "fokus" : /selbstvertrau|selbstbewusst|selbstwert/.test(an) ? "selbst" : /gewohn|rauch|nasch/.test(an) ? "gewohnheit" : /ruhe|stress|anspann|entspann/.test(an) ? "ruhe" : "anderes";
   const er = g("erfahrung", "hypnoseerfahrung").toLowerCase();
   out.erf = /viel|regelm|oft/.test(er) ? "viel" : /etwas|ein paar|wenig|einmal|mal/.test(er) ? "etwas" : /kein|nie|nein/.test(er) ? "keine" : "";
   const ex = g("ausschluss", "ausschlusskriterien", "ausschlüsse").toLowerCase(), set = [];
@@ -1738,6 +1751,7 @@ function buildLive(){
   if (util.length) util.unshift(["Jetzt, in dieser Ruhe, darfst du dich auf das beziehen, was dir wichtig ist.", 5]);
   const base = { kurz: ["augen"], std: ["augen", "koerper"], tief: ["augen", "koerper", "frakt"] }[LIVE.path] || ["augen", "koerper"];
   const scripts = base.slice();
+  if (LIVE.anliegen === "casting") scripts.push("casting");
   if (util.length){ SCRIPT._util = { id:"_util", title:"Utilisation", segs: util }; scripts.push("_util"); }
   if (LIVE.path === "tief") scripts.push("anker");
   scripts.push("rueck");

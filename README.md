@@ -95,6 +95,9 @@ Standard ist jetzt die einfache Ansicht „Live-Sitzung“ mit vier Masken: **1 
 
 **Screening (Hinweis, keine Diagnose, keine Behandlung):** Harte Ausschlüsse (Epilepsie, Psychose, akute Krise, Substanzeinfluss, minderjährig) sperren den Start. Weiche (Trauma, Herz-Kreislauf, unklare Angabe) erlauben nur den kurzen Ablauf. Sonst ist der tiefe Ablauf frei. Das Anliegen (Ruhe, Schlaf, Fokus, Selbstbild, Gewohnheit) setzt Empfehlung für Ablauf, Visual und Klang, in Maske 3 änderbar. Die Verantwortung für Indikation und Abklärung liegt bei der durchführenden Person.
 
+## Casting Schuhmodel (neu 10.12.2026)
+Im Onboarding gibt es das Anliegen „Casting Schuhmodel (Sneaks4Seek)“ (auch erkannt aus Wörtern wie Casting, Model, Shooting, Kamera). Es setzt den kurzen Ablauf mit Punkt-Visual und Isochron-Klang und hängt das Skript „Casting-Auftritt“ (Stand, Atem, Anker, Posen-Durchgang, ca. 4 Min) vor die Utilisation. Es ist auch einzeln in der vollen Ansicht unter den Text-Skripten. Das Skript ersetzt keine Rückholung, sie hängt immer am Ende.
+
 ## Umzug (Stand 10.12.2026)
 Plan, Prüffragen und Ablauf ohne Ausfallzeit: `docs/umzug.md`. Datensicherung: Live-Start → „Datensicherung und Umzug“.
 
