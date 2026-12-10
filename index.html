@@ -292,6 +292,9 @@ body[data-mode="sessions"] .bar{justify-content:space-between}
 .ls-q input{margin-top:3px;flex:none;width:20px;height:20px;accent-color:var(--gold-deep)}
 .ls-line{font-size:.86rem;padding:4px 0;border-bottom:1px dashed var(--line)}
 .ls-line time{font-family:var(--mono);color:var(--ink-soft);margin-right:8px}
+.pl-alert{position:relative;z-index:3;margin:0 clamp(14px,4vw,28px);padding:12px 14px;border-radius:14px;background:#a4443b;color:#F7F4EE;font-size:.9rem;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.pl-alert button{font:inherit;font-weight:700;border:1px solid #F7F4EE;background:transparent;color:#F7F4EE;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.pl-alert button.go{background:#F7F4EE;color:#7a2a23}
 .pl-ctrl input[type=text]{font:inherit;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid rgba(247,244,238,.35);background:rgba(27,40,69,.7);color:#F7F4EE;min-width:180px;min-height:40px}
 .med-row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .med-row:last-child{border-bottom:0}
@@ -888,6 +891,14 @@ const BUILTIN_SCRIPTS = [
       ["Finger öffnen. Jetzt der Test: Löse den Anker aus, ohne an das Bild zu denken, und achte darauf, ob ein Hauch der Ruhe zurückkommt.", 12],
       ["Bewerte noch einmal von null bis zehn. Notier beide Zahlen. Der Unterschied ist dein Messwert.", 6]
     ]},
+  { id:"reorient", icon:"🧭", title:"Sanfte Re-Orientierung", meta:"Sicherheits-Fallback · nicht vertiefen",
+    segs:[
+      ["Wir halten kurz an. Du bist hier, in diesem Raum, und du bist sicher.", 4],
+      ["Spür den Boden unter deinen Füßen und die Fläche, auf der du sitzt.", 5],
+      ["Atme in deinem eigenen Tempo. Nichts muss sich verändern.", 6],
+      ["Wenn du magst, öffne die Augen und sieh dich um. Benenne für dich leise drei Dinge, die du sehen kannst.", 9],
+      ["Du kannst jederzeit sprechen oder die Sitzung beenden. Du bestimmst das Tempo.", 5]
+    ]},
   { id:"rueck", icon:"☀️", title:"Rückholung · 1 bis 5", meta:"Wake-Up · gehört an jedes Ende",
     segs:[
       ["Gleich kehrst du wieder ganz in den Alltag zurück. Alles, was wir ausprobiert haben, löst sich dabei vollständig auf. Dein Körper ist ganz normal, deine Hände sind frei, dein Kopf ist klar.", 4],
@@ -1381,8 +1392,9 @@ const Voice = (() => {
 /* ============================================================
    PLAYER (Vollbild: Visual + Klang + Untertitel/Stimme)
    ============================================================ */
+const RISK = /schwindel\w*|schwindlig|\bangst\w*|ängst\w*|panik\w*|übel\w*|schlecht|brechreiz|atemnot|keine luft|nicht atmen|herzrasen|herzklopfen|brust\w*schmerz\w*|schmerz\w*|krampf\w*|zittern|zittrig|ohnmacht|flashback|weinen|hilfe|aufhören|abbrechen|stopp/i;
 const Player = (() => {
-  let root, canvas, g, capEl, titleEl, progEl, timeEl, pauseBtn, skipBtn, closeBtn, visSel, volIn, spdIn, noteIn, noteL;
+  let alertEl, root, canvas, g, capEl, titleEl, progEl, timeEl, pauseBtn, skipBtn, closeBtn, visSel, volIn, spdIn, noteIn, noteL;
   let raf = 0, lastTs = 0, t = 0, run = 0, paused = false, open = false, skipFlag = false, finished = false;
   let vis = "spiral", speed = 1, opts = {}, segs = [], est = [], total = 0, cum = 0, segT = 0, curEst = 0, tRun = 0;
   let lastFocus = null, wake = null, pausedMid = false, resumers = [];
@@ -1395,6 +1407,7 @@ const Player = (() => {
     root.innerHTML =
       '<canvas class="pl-canvas" role="img" aria-label="Animiertes Entspannungs-Visual"></canvas>' +
       '<div class="pl-top"><span class="pl-title" id="plTitle"></span><button type="button" id="plClose">Beenden ✕</button></div>' +
+      '<div class="pl-alert" id="plAlert" role="alert" hidden><span><b>Sicherheitshinweis:</b> <span id="plAlertT"></span> Nicht vertiefen. Pausiert.</span><button type="button" class="go" id="plAlertGo">Sanfte Re-Orientierung jetzt</button><button type="button" id="plAlertX">Unkritisch, weiter</button></div>' +
       '<div class="pl-cap" id="plCap" aria-live="polite"></div>' +
       '<div class="pl-bottom"><div class="pl-prog" aria-hidden="true"><i id="plProg"></i></div>' +
       '<div class="pl-ctrl">' +
@@ -1409,10 +1422,12 @@ const Player = (() => {
     capEl = $("#plCap", root); titleEl = $("#plTitle", root); progEl = $("#plProg", root); timeEl = $("#plTime", root);
     pauseBtn = $("#plPause", root); skipBtn = $("#plSkip", root); closeBtn = $("#plClose", root);
     visSel = $("#plVis", root); volIn = $("#plVol", root); spdIn = $("#plSpd", root);
-    noteIn = $("#plNote", root); noteL = $("#plNoteL", root);
+    noteIn = $("#plNote", root); noteL = $("#plNoteL", root); alertEl = $("#plAlert", root);
+    $("#plAlertX", root).addEventListener("click", () => { alertEl.hidden = true; if (paused) togglePause(); });
+    $("#plAlertGo", root).addEventListener("click", () => { alertEl.hidden = true; if (opts.onReorient) opts.onReorient(); });
     noteIn.addEventListener("keydown", e => {
       e.stopPropagation();
-      if (e.key === "Enter"){ e.preventDefault(); const v = noteIn.value.trim(); if (v && opts.onNote){ opts.onNote(v, tRun); noteIn.value = ""; noteIn.placeholder = "gespeichert ✓ nächster Satz …"; } }
+      if (e.key === "Enter"){ e.preventDefault(); const v = noteIn.value.trim(); if (v && opts.onNote){ opts.onNote(v, tRun); const kw = v.match(RISK); if (kw){ $("#plAlertT", root).textContent = "„" + kw[0] + "“ im Satz des Klienten."; alertEl.hidden = false; if (!paused) togglePause(); } noteIn.value = ""; noteIn.placeholder = "gespeichert ✓ nächster Satz …"; } }
       else if (e.key === "Escape") noteIn.blur();
     });
     closeBtn.addEventListener("click", close);
@@ -1515,7 +1530,7 @@ const Player = (() => {
     breath = { breathIn: (o.breathIn || 4), breathOut: (o.breathOut || 6) };
     titleEl.textContent = o.title; capEl.textContent = ""; progEl.style.width = "0%";
     pauseBtn.hidden = false; skipBtn.hidden = !!o.free; closeBtn.textContent = "Beenden ✕"; pauseBtn.textContent = "⏸ Pause";
-    noteL.hidden = !o.onNote; noteIn.value = ""; noteIn.placeholder = "Wortlaut, dann Enter";
+    alertEl.hidden = true; noteL.hidden = !o.onNote; noteIn.value = ""; noteIn.placeholder = "Wortlaut, dann Enter";
     lastFocus = document.activeElement;
     root.hidden = false; document.body.style.overflow = "hidden";
     size(); lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
@@ -1970,6 +1985,11 @@ const Lab = (() => {
       const b = buildLive(), segs = buildSegs({ scripts: b.scripts }), L = S.lab;
       const o = { title: "Live-Sitzung", segs, visual: LIVE.vis, beat: b.beat, noise: "pink", level: 0.16,
         onNote: (txt, sec) => { LIVE.live.push({ t: fmt(sec), s: txt.slice(0, 200) }); LIVE.live = LIVE.live.slice(-60); saveLive(); lsRefresh(); } };
+      o.onReorient = () => {
+        Player.close();
+        Player.start({ title: "Re-Orientierung", segs: buildSegs({ scripts: ["reorient", "rueck"] }), visual: "point", beat: [[0,12],[1,13]], noise: "pink", level: 0.1,
+          engine: { mode: "off", noise: "pink", level: 0.1, vol: S.vol, fadeIn: 2 }, onNote: o.onNote, onReorient: o.onReorient });
+      };
       if (LIVE.snd === "none") o.silent = true;
       else if (LIVE.snd === "noise") o.engine = { mode: "off", noise: "pink", level: 0.2, vol: S.vol, fadeIn: 3 };
       else o.engine = { mode: LIVE.snd, carrier: 200, beat: beatAt(b.beat, 0), noise: "pink", level: 0.16, vol: S.vol, fadeIn: 3 };

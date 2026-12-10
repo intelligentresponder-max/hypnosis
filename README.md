@@ -84,6 +84,7 @@ Karte oben im Impromptu-Modus, mehrere Klienten, automatisch gespeichert (nur lo
 - **Ablauf:** Kurz (Augenfixation, Utilisation, Rückholung), Standard (+ Körper-Scan), Tief (+ Fraktionierung und Anker). Rückholung ist immer am Ende.
 - **Sicherheitsschranke:** „Sitzung starten“ ist erst nach dem Haken „Vorbereitung erledigt“ aktiv. Der Haken wird mit „Eingaben löschen“ zurückgesetzt, damit er nicht von einem Klienten zum nächsten mitwandert.
 - **Live-Notiz:** Im Player Feld „Klient sagt“, Enter speichert den Satz mit Zeit. Er erscheint danach im Live-Start und in der Analyse.
+- **Sicherheits-Fallback:** Enthält ein Live-Satz Wörter wie Schwindel, Angst, Panik, Übelkeit, Atemnot, Schmerz, Zittern, Hilfe oder Stopp, pausiert der Player sofort, zeigt eine rote Warnung und bietet „Sanfte Re-Orientierung jetzt“ (eigenes Skript, danach Rückholung) oder „Unkritisch, weiter“. Es ist eine Wortliste, kein Ersatz für Beobachtung.
 - **Daten:** nur im Browser (`pho_live_v1`), nach der Sitzung löschen. Die Webador-Seite enthält keine Klientendaten.
 - **Alternativen geprüft:** Formular in Webador (verworfen: Daten bei Drittanbieter, keine Logik), Tool in Webador einbetten (verworfen: getrennter Browser-Speicher), KI-Auswertung des Wortlauts (verworfen: Daten würden den Browser verlassen).
 
