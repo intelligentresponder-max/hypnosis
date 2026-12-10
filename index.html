@@ -1727,12 +1727,14 @@ const ANL = {
   fokus:      ["Fokus und Leistung",    { path:"kurz", vis:"pendel",     snd:"iso" }],
   selbst:     ["Selbstvertrauen",       { path:"std",  vis:"point",      snd:"binaural" }],
   gewohnheit: ["Gewohnheit ändern",     { path:"std",  vis:"spiralslow", snd:"binaural" }],
+  ruhe1:      ["Erste Sitzung: nur Ruhe", { path:"std", vis:"drift", snd:"binaural" }],
   casting:    ["Casting Schuhmodel (Sneaks4Seek)", { path:"kurz", vis:"point", snd:"iso" }],
   anderes:    ["Anderes Anliegen",      { path:"std",  vis:"spiralslow", snd:"binaural" }]
 };
 function lsScreen(){
   const on = k => LIVE.excl.includes(k), hard = EX.filter(e => e[2] === "hard" && on(e[0])), soft = EX.filter(e => e[2] === "soft" && on(e[0]));
-  return { hard, soft, limit: hard.length ? null : (soft.length ? "kurz" : "tief") };
+  const lim = hard.length ? null : (soft.length ? "kurz" : (LIVE.anliegen === "ruhe1" ? "std" : "tief"));
+  return { hard, soft, limit: lim };
 }
 const ONB_TPL = "# Onboarding-Fragebogen. Zeilen mit # werden ignoriert. Nach dem Doppelpunkt ausfüllen.\n# Anliegen: Ruhe, Schlaf, Fokus, Selbstvertrauen, Gewohnheit oder Anderes\n# Erfahrung mit Hypnose: keine, etwas oder viel\n# Ausschluss: keine ODER Auswahl aus Epilepsie, Psychose, Krise, Einfluss, unter 18, Trauma, Herz\n# Alias bitte statt Klarname verwenden.\nAlias:\nAnliegen:\nZiel:\nOrt:\nAnkerwort:\nErfahrung:\nAusschluss:\nWortlaut:\n";
 function parseOnboarding(raw){
@@ -1751,7 +1753,7 @@ function parseOnboarding(raw){
   const g = (...ks) => { for (const k of ks) if (f[k]) return f[k].trim(); return ""; };
   const out = { alias: g("alias", "kuerzel", "name"), ziel: g("ziel"), ort: g("ort", "bild"), anker: g("ankerwort", "anker"), wortlaut: g("wortlaut", "vorgespraech", "vorgespräch") };
   const an = g("anliegen", "thema").toLowerCase();
-  out.anliegen = !an ? "" : /casting|model|shooting|kamera/.test(an) ? "casting" : /schlaf|einschlaf/.test(an) ? "schlaf" : /fokus|leistung|konzentr/.test(an) ? "fokus" : /selbstvertrau|selbstbewusst|selbstwert/.test(an) ? "selbst" : /gewohn|rauch|nasch/.test(an) ? "gewohnheit" : /ruhe|stress|anspann|entspann/.test(an) ? "ruhe" : "anderes";
+  out.anliegen = !an ? "" : /erste[nr]?\s*sitzung|ruhe1/.test(an) ? "ruhe1" : /casting|model|shooting|kamera/.test(an) ? "casting" : /schlaf|einschlaf/.test(an) ? "schlaf" : /fokus|leistung|konzentr/.test(an) ? "fokus" : /selbstvertrau|selbstbewusst|selbstwert/.test(an) ? "selbst" : /gewohn|rauch|nasch/.test(an) ? "gewohnheit" : /ruhe|stress|anspann|entspann/.test(an) ? "ruhe" : "anderes";
   const er = g("erfahrung", "hypnoseerfahrung").toLowerCase();
   out.erf = /viel|regelm|oft/.test(er) ? "viel" : /etwas|ein paar|wenig|einmal|mal/.test(er) ? "etwas" : /kein|nie|nein/.test(er) ? "keine" : "";
   const ex = g("ausschluss", "ausschlusskriterien", "ausschlüsse").toLowerCase(), set = [];
@@ -2109,6 +2111,7 @@ const Lab = (() => {
     let msg = "Screening: keine Ausschlusskriterien markiert, alle Abläufe möglich.", bad = false;
     if (g.hard.length){ bad = true; msg = "Start gesperrt: " + g.hard.map(e => e[1]).join("; ") + ". Bitte keine Sitzung durchführen, sondern ärztliche oder psychotherapeutische Abklärung empfehlen."; }
     else if (g.soft.length) msg = "Vorsicht: " + g.soft.map(e => e[1]).join("; ") + ". Nur der kurze Ablauf ist freigegeben, vorher ärztlich abklären.";
+    if (!bad && LIVE.anliegen === "ruhe1") msg += " Erste Sitzung: nur Ruhe. Vorher Vorgespräch, Einwilligung und Handzeichen zum Abbruch klären, keine Tests oder Phänomene, keine Vertiefung. Danach kurzes Nachgespräch.";
     if (!bad && !LIVE.anliegen) msg += " Hinweis: Im Schritt 1 ist noch kein Anliegen gewählt.";
     el.textContent = msg; el.style.color = bad ? "#a4443b" : "";
     go.disabled = !LIVE.prepOk || bad;
