@@ -98,6 +98,9 @@ Standard ist jetzt die einfache Ansicht „Live-Sitzung“ mit vier Masken: **1 
 ## Casting Schuhmodel (neu 10.12.2026)
 Im Onboarding gibt es das Anliegen „Casting Schuhmodel (Sneaks4Seek)“ (auch erkannt aus Wörtern wie Casting, Model, Shooting, Kamera). Es setzt den kurzen Ablauf mit Punkt-Visual und Isochron-Klang und hängt das Skript „Casting-Auftritt“ (Stand, Atem, Anker, Posen-Durchgang, ca. 4 Min) vor die Utilisation. Es ist auch einzeln in der vollen Ansicht unter den Text-Skripten. Das Skript ersetzt keine Rückholung, sie hängt immer am Ende.
 
+## Erste Sitzung: nur Ruhe (neu 10.12.2026)
+Anliegen „Erste Sitzung: nur Ruhe“ im Onboarding: Ablauf Sicherheitssatz (Handzeichen), Augenfixation, Körper-Entspannung, sanfte Utilisation (Sätze des Klienten ohne Vertiefung, Ankerwort nur als Angebot), Auflösung, Rückholung 1 bis 5. Tiefe Stufe ist gesperrt, Visual Drift, Klang binaural. Die Agenten bereiten und prüfen, die Sitzung leitet immer die durchführende Person. Prüfung des Ablaufs durch einen Lese-Agenten, Fundstellen umgesetzt.
+
 ## Umzug (Stand 10.12.2026)
 Plan, Prüffragen und Ablauf ohne Ausfallzeit: `docs/umzug.md`. Datensicherung: Live-Start → „Datensicherung und Umzug“.
 

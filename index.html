@@ -857,7 +857,7 @@ const BUILTIN_SCRIPTS = [
       ["Such dir einen Punkt etwas oberhalb deiner Augenhöhe und richte den Blick darauf. Du musst nichts leisten. Du schaust einfach.", 5],
       ["Atme tief ein … und lang aus.", 6],
       ["Mit jedem Ausatmen werden die Augenlider ein bisschen schwerer. Vielleicht blinzelst du öfter, vielleicht wird der Punkt unscharf. Beides ist genau richtig.", 6],
-      ["Gleich zähle ich von drei bis eins. Bei eins schließen sich die Augen von selbst, sobald sie bereit sind.", 4],
+      ["Gleich zähle ich von drei bis eins. Bei eins darfst du die Augen schließen, sobald du magst.", 4],
       ["Drei … die Lider werden schwer.", 4],
       ["Zwei … der Blick wird weich.", 4],
       ["Eins … die Augen schließen sich.", 6],
@@ -870,13 +870,13 @@ const BUILTIN_SCRIPTS = [
       ["Schließ die Augen und spür, wie dein Körper getragen wird: vom Stuhl, vom Boden, von der Unterlage.", 5],
       ["Wir gehen jetzt einmal durch den Körper. Bei jedem Bereich spannst du kurz an und gibst die Spannung dann wieder ab. Falls irgendwo Schmerz oder ein Krampf droht, lass diese Stelle einfach aus.", 5],
       ["Beginn bei den Füßen. Spann die Zehen und Füße an … halte … und gib ab. Spür den Unterschied.", 8],
-      ["Jetzt die Unterschenkel und Oberschenkel. Anspannen … halten … und abgeben. Die Beine werden schwer und warm.", 8],
+      ["Jetzt die Unterschenkel und Oberschenkel. Anspannen … halten … und abgeben. Vielleicht spürst du Schwere oder Wärme in den Beinen, vielleicht auch nicht.", 8],
       ["Das Gesäß und der untere Rücken. Anspannen … halten … abgeben. Der Rücken wird weit.", 8],
       ["Der Bauch. Beim nächsten Ausatmen sinkt er weich zusammen. Der Atem findet seinen eigenen Rhythmus.", 6],
       ["Die Hände zu Fäusten … fest … und öffnen. Die Arme liegen schwer und ruhig.", 8],
-      ["Zieh die Schultern Richtung Ohren … halte … und gib sie frei. Noch ein Stück tiefer.", 8],
+      ["Zieh die Schultern Richtung Ohren … halte … und gib sie frei. Spür den Unterschied.", 8],
       ["Das Gesicht: Augen zusammenkneifen, Kiefer anspannen … und dann alles gleichzeitig weich werden lassen.", 8],
-      ["Dein ganzer Körper ist jetzt schwer, warm und ruhig. Jeder Atemzug vertieft das.", 10],
+      ["Dein Körper darf jetzt ruhig sein. Du kannst diese Ruhe einfach wahrnehmen.", 10],
       ["Bleib noch eine Weile in dieser Ruhe. Es gibt nichts zu tun.", 12]
     ]},
   { id:"atem", icon:"🌬️", title:"Atem-Anker · Vagus-Atmung", meta:"Beta → Alpha · Rhythmus 4 : 6",
@@ -916,6 +916,10 @@ const BUILTIN_SCRIPTS = [
       ["Finger öffnen. Jetzt der Test: Löse den Anker aus, ohne an das Bild zu denken, und achte darauf, ob ein Hauch der Ruhe zurückkommt.", 12],
       ["Bewerte noch einmal von null bis zehn. Notier beide Zahlen. Der Unterschied ist dein Messwert.", 6]
     ]},
+  { id:"sicher", icon:"✋", title:"Sicherheitssatz zu Beginn", meta:"Handzeichen · gehört an jeden Anfang",
+    segs:[
+      ["Du kannst jederzeit die Augen öffnen oder die Hand heben. Dann beenden wir sofort. Du bestimmst das Tempo.", 5]
+    ]},
   { id:"casting", icon:"📸", title:"Casting-Auftritt · Sneaks4Seek", meta:"Impromptu · Kamera-Ruhe · Stand und Präsenz · ca. 4 Min",
     segs:[
       ["Du stehst gleich vor der Kamera. Stell die Füße hüftbreit auf, die Knie weich. Das ist dein Stand.", 5],
@@ -944,8 +948,8 @@ const BUILTIN_SCRIPTS = [
       ["Zwei … Frische kehrt in deinen ganzen Körper zurück.", 3],
       ["Drei … dein Kopf wird hellwach, klar und aufmerksam.", 3],
       ["Vier … nimm einen tiefen, erfrischenden Atemzug und beweg Finger und Zehen.", 4],
-      ["Fünf … Augen auf! Vollkommen wach, klar und frisch.", 5],
-      ["Willkommen zurück. Trink gleich ein Glas Wasser und steh in Ruhe auf.", 4]
+      ["Fünf … Augen auf! Vollkommen wach, klar und frisch. Du bist hier im Raum und erinnerst dich an alles.", 5],
+      ["Willkommen zurück. Trink gleich ein Glas Wasser und steh in Ruhe auf. Fahr erst Auto, wenn du dich ganz wach fühlst.", 4]
     ]},
   { id:"schlaf", icon:"🌙", title:"Einschlaf-Übergang", meta:"Nur zum Einschlafen · ohne Rückholung",
     segs:[
@@ -1769,16 +1773,21 @@ function parseOnboarding(raw){
 function buildLive(){
   const util = [], goal = clean(LIVE.goal), place = clean(LIVE.place, 100), anchor = clean(LIVE.anchor, 40);
   const quotes = LIVE.sel.map(q => clean(q)).filter(Boolean).slice(0, 4);
-  if (goal) util.push(["Du hast gesagt: „" + goal + "“. Diese Worte dürfen einfach da sein, und du spürst, wie sich das ruhig und richtig anfühlt.", 8]);
-  if (place) util.push(["Und du darfst dir jetzt diesen Ort vorstellen: „" + place + "“. So, wie du ihn magst. Mit jedem Atemzug bist du dort ein bisschen mehr angekommen.", 9]);
+  const first = LIVE.anliegen === "ruhe1";
+  if (goal) util.push([first ? "Du hast vorhin gesagt: „" + goal + "“. Du darfst diese Worte einfach hören, ohne etwas daran zu ändern." : "Du hast gesagt: „" + goal + "“. Diese Worte dürfen einfach da sein, und du spürst, wie sich das ruhig und richtig anfühlt.", 8]);
+  if (place) util.push([first ? "Stell dir den Ort „" + place + "“ vor, solange es angenehm ist. Du kannst ihn jederzeit verlassen." : "Und du darfst dir jetzt diesen Ort vorstellen: „" + place + "“. So, wie du ihn magst. Mit jedem Atemzug bist du dort ein bisschen mehr angekommen.", 9]);
   quotes.forEach(q => util.push(["Du hast gesagt: „" + q + "“. Und das darf genau so sein, wie es ist, ruhig und ohne dass du etwas tun musst.", 7]));
-  if (anchor) util.push(["Dein Wort „" + anchor + "“ gehört ab jetzt zu dieser Ruhe. Wenn du es später denkst oder hörst, erinnert sich dein Körper an dieses Gefühl, aber nur dann, wenn es sicher und passend ist.", 9]);
-  if (util.length) util.unshift(["Jetzt, in dieser Ruhe, darfst du dich auf das beziehen, was dir wichtig ist.", 5]);
+  if (anchor) util.push([first ? "Wenn du magst, kannst du dein Wort „" + anchor + "“ später noch einmal denken." : "Dein Wort „" + anchor + "“ gehört ab jetzt zu dieser Ruhe. Wenn du es später denkst oder hörst, erinnert sich dein Körper an dieses Gefühl, aber nur dann, wenn es sicher und passend ist.", 9]);
+  if (util.length) util.unshift([first ? "Jetzt hörst du noch einmal, was du vorhin gesagt hast." : "Jetzt, in dieser Ruhe, darfst du dich auf das beziehen, was dir wichtig ist.", 5]);
   const base = { kurz: ["augen"], std: ["augen", "koerper"], tief: ["augen", "koerper", "frakt"] }[LIVE.path] || ["augen", "koerper"];
-  const scripts = base.slice();
+  const scripts = ["sicher"].concat(base);
   if (LIVE.anliegen === "casting") scripts.push("casting");
   if (util.length){ SCRIPT._util = { id:"_util", title:"Utilisation", segs: util }; scripts.push("_util"); }
   if (LIVE.path === "tief") scripts.push("anker");
+  if (first){
+    SCRIPT._loes = { id:"_loes", title:"Auflösung", segs: [["Alle Bilder und Worte aus dieser Sitzung bleiben nur Erinnerung. Nichts davon wirkt nach." + (anchor ? " Dein Wort „" + anchor + "“ ist wieder ein ganz normales Wort." : ""), 5], ["Die Schwere und Wärme lassen nach. Arme und Beine sind ganz normal beweglich.", 4]] };
+    scripts.push("_loes");
+  }
   scripts.push("rueck");
   const beat = LIVE.path === "kurz" ? [[0,12],[0.5,9],[0.85,9.5],[1,14]] : [[0,11],[0.3,8.5],[0.65,6],[0.82,7],[0.92,10],[1,14]];
   return { scripts, beat, hasUtil: util.length > 0 };
@@ -1828,7 +1837,7 @@ const Lab = (() => {
       '</section><section class="ls-step" data-step="3" hidden>' +
       '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">▶️</span><h2>Start</h2></div>' +
       '<div class="lab-status" id="lsGate" style="margin-bottom:10px" aria-live="polite"></div>' +
-      '<label class="check"><input type="checkbox" id="lsPrep"> Vorbereitung erledigt: Einverständnis, Ausschlüsse (Epilepsie, Psychose, akute Krise) geklärt, Sitzposition, Ausstieg jederzeit möglich</label>' +
+      '<label class="check"><input type="checkbox" id="lsPrep"> Vorbereitung erledigt: Vorgespräch geführt, Einwilligung mündlich, Handzeichen (Hand heben = sofort Ende) geübt, Ausschlüsse (Epilepsie, Psychose, akute Krise) geklärt, Sitzposition sicher, Nachgespräch geplant</label>' +
       '<div class="lab-meta" id="lsEst" style="margin-top:10px"></div>' +
       '<div class="lab-actions"><button type="button" class="btn btn-primary" id="lsGo" disabled>▶ Sitzung starten</button></div>' +
       '<div class="lab-status" id="lsStatus" style="margin-top:12px" aria-live="polite">Das Skript beginnt direkt. Rückholung 1 bis 5 ist immer am Ende dabei.</div></div>' +
