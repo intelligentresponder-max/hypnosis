@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Professional Hypnosis Online · Interaktive Session-Checkliste</title>
-<meta name="description" content="Interaktives Live-Protokoll für Fernhypnose-Sitzungen. 7 Phasen, abhakbar, mit Sprech-Scripten. Läuft lokal im Browser, keine Speicherung auf einem Server.">
+<meta name="description" content="Interaktives Live-Protokoll für Fernhypnose-Sitzungen mit Sprech-Scripten, Text-Induktionen sowie Audio- und Visual-Sessions. Läuft lokal im Browser, keine Speicherung auf einem Server.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://intelligentresponder-max.github.io/hypnosis/index.html">
 
@@ -206,6 +206,79 @@ footer .divider-glow{margin-bottom:16px}
 .flow .fn{font-family:var(--mono);font-size:.76rem;width:29px;height:29px;border-radius:50%;border:1px solid var(--gold);color:var(--gold-deep);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--bg)}
 .flow b{display:block;color:var(--ink)}
 .flow span.d{color:var(--ink-soft)}
+
+/* ============================================================
+   SESSIONS-MODUS (Audio · Visual · Text)
+   ============================================================ */
+body[data-mode="sessions"] .toolbar,
+body[data-mode="sessions"] #phases,
+body[data-mode="sessions"] .bar-progress,
+body[data-mode="sessions"] .bar-pct{display:none}
+body[data-mode="sessions"] .bar{justify-content:space-between}
+#lab{margin-top:26px}
+#lab[hidden]{display:none}
+.lab-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:22px;-webkit-overflow-scrolling:touch}
+.lab-tab{flex:1 0 auto;font-family:var(--sans);font-weight:700;font-size:.84rem;border:0;background:transparent;color:var(--ink-soft);padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:44px}
+.lab-tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.lab-pane{margin-top:18px;display:flex;flex-direction:column;gap:14px}
+.lab-pane[hidden]{display:none}
+.lab-h{display:flex;align-items:center;gap:10px}
+.lab-h h2{font-size:1.06rem;margin:0}
+.lab-ic{font-size:1.25rem;line-height:1;flex-shrink:0}
+.lab-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:18px 20px}
+.lab-card p{color:var(--ink-soft);font-size:.93rem;margin-top:8px}
+.lab-meta{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-family:var(--mono);font-size:.7rem;letter-spacing:.03em;color:var(--gold-deep);border:1px solid rgba(212,165,116,.5);border-radius:999px;padding:3px 10px;background:#FBF3E4}
+.lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.lab-actions .btn{min-height:44px}
+.lab-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:.84rem;color:var(--ink-soft)}
+.field b{color:var(--ink);font-weight:700}
+.field input[type=range]{accent-color:var(--gold-deep);width:100%;min-height:28px}
+.field select,.field input[type=number]{font:inherit;font-size:.92rem;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.field input[type=file]{font-size:.84rem}
+.check{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--ink);min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--gold-deep)}
+.lab-read{display:none;margin-top:12px;background:var(--ink);color:var(--bg);border-radius:var(--radius);padding:16px 18px;font-size:.95rem;line-height:1.7}
+.lab-read.open{display:block}
+.lab-read p+p{margin-top:9px}
+.lab-read .rp{color:var(--cyan);font-family:var(--mono);font-size:.72rem;letter-spacing:.03em}
+.lab-status{font-family:var(--mono);font-size:.82rem;color:var(--ink);background:var(--bg);border:1px dashed var(--gold);border-radius:12px;padding:10px 14px}
+.lab-note{font-size:.84rem;color:var(--ink-soft);border-left:3px solid var(--gold);padding-left:12px}
+.vis-prev{width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;display:block;background:#1B2845;border:1px solid var(--gold)}
+.vis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.btn:focus-visible,.lab-tab:focus-visible,.mode-btn:focus-visible,.check input:focus-visible,.field select:focus-visible{outline:3px solid var(--gold-deep);outline-offset:2px}
+
+/* Vollbild-Overlays: Player + Prompter */
+.ov{position:fixed;inset:0;z-index:100;background:#1B2845;color:#F7F4EE;display:flex;flex-direction:column}
+.ov[hidden]{display:none}
+.ov button{font-family:var(--sans);font-weight:700;font-size:.88rem;color:#F7F4EE;background:rgba(247,244,238,.1);border:1px solid rgba(247,244,238,.28);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.ov button:hover{border-color:#D4A574;color:#D4A574}
+.ov button:focus-visible{outline:3px solid #D4A574;outline-offset:2px}
+.pl-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pl-top,.pl-bottom{position:relative;z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(14px,4vw,28px);background:linear-gradient(rgba(27,40,69,.85),rgba(27,40,69,0))}
+.pl-bottom{margin-top:auto;flex-direction:column;align-items:stretch;background:linear-gradient(rgba(27,40,69,0),rgba(27,40,69,.9) 40%);padding-top:28px}
+.pl-title{font-family:var(--serif);font-weight:700;font-size:1.02rem;color:#D4A574}
+.pl-cap{position:relative;z-index:2;margin:clamp(8px,4vh,40px) auto auto;max-width:34em;text-align:center;padding:0 clamp(18px,6vw,48px);font-family:var(--serif);font-size:clamp(1.25rem,3.6vw,2rem);line-height:1.45;color:#F7F4EE;text-shadow:0 2px 18px rgba(27,40,69,.95),0 0 4px rgba(27,40,69,.9);min-height:3em;transition:opacity .6s ease}
+.pl-prog{height:5px;background:rgba(247,244,238,.16);border-radius:99px;overflow:hidden}
+.pl-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b9854f,#D4A574)}
+.pl-ctrl{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.pl-ctrl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(247,244,238,.8)}
+.pl-ctrl input[type=range]{accent-color:#D4A574;width:96px}
+.pl-ctrl select{font:inherit;font-size:.84rem;background:rgba(247,244,238,.1);color:#F7F4EE;border:1px solid rgba(247,244,238,.28);border-radius:10px;padding:8px;min-height:44px}
+.pl-ctrl select option{color:#1B2845}
+.pl-time{font-family:var(--mono);font-size:.78rem;color:rgba(247,244,238,.75);margin-left:auto}
+.prompter{background:#10192e}
+.pr-top,.pr-ctrl{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(14px,4vw,28px);flex-wrap:wrap}
+.pr-top b{font-family:var(--serif);color:#D4A574}
+.pr-scroll{flex:1;overflow-y:auto;padding:30vh clamp(18px,8vw,90px);scroll-behavior:auto}
+.pr-text{max-width:30em;margin:0 auto;font-family:var(--serif);line-height:1.6;font-size:30px}
+.pr-text p{margin:0 0 .9em}
+.pr-text p.pr-pause{font-family:var(--mono);font-size:.5em;color:#7ee8fa;letter-spacing:.06em;margin-bottom:1.3em}
+.pr-ctrl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(247,244,238,.8)}
+.pr-ctrl input[type=range]{accent-color:#D4A574;width:120px}
+@media (max-width:520px){.pl-ctrl input[type=range]{width:78px}.pl-time{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -221,12 +294,13 @@ footer .divider-glow{margin-bottom:16px}
 <header class="hero">
   <p class="eyebrow" id="heroEyebrow">Interaktives Live-Protokoll</p>
   <h1 id="heroTitle">Professional Hypnosis Online</h1>
-  <p class="sub">Die interaktive Session-Checkliste zu deinem wissenschaftlichen Blueprint für Fernhypnose. Hake jeden Schritt live während der Sitzung ab, klapp bei Bedarf das passende Sprech-Script auf. Dein Fortschritt bleibt nur in diesem Browser gespeichert — nirgendwo sonst.</p>
+  <p class="sub" id="heroSub">Die interaktive Session-Checkliste zu deinem wissenschaftlichen Blueprint für Fernhypnose. Hake jeden Schritt live während der Sitzung ab, klapp bei Bedarf das passende Sprech-Script auf. Dein Fortschritt bleibt nur in diesem Browser gespeichert — nirgendwo sonst.</p>
   <div class="tagline" id="heroTagline">7 Phasen · vom Sicherheits-Setup bis zur sicheren Ausleitung</div>
 
   <div class="modes" role="group" aria-label="Modus wählen">
     <button type="button" class="mode-btn" data-mode="session" aria-pressed="true">Fernsitzung · 7 Phasen</button>
     <button type="button" class="mode-btn" data-mode="impromptu" aria-pressed="false">Impromptu · 6 Stufen</button>
+    <button type="button" class="mode-btn" data-mode="sessions" aria-pressed="false">Sessions · Audio · Visual · Text</button>
   </div>
 
   <div class="flow" id="flowBox"></div>
@@ -245,11 +319,12 @@ footer .divider-glow{margin-bottom:16px}
 
 <main class="container">
   <div class="phases" id="phases"></div>
+  <section id="lab" hidden aria-label="Sessions: Audio, Visual und Text-Induktionen"></section>
 </main>
 
 <footer>
   <hr class="divider-glow">
-  <p>Professional Hypnosis Online · Interaktive Version des Sitzungsprotokolls · Fortschritt wird ausschließlich lokal in diesem Browser gespeichert (localStorage), es gibt keine Server-Speicherung und keine Übertragung an Dritte.</p>
+  <p>Professional Hypnosis Online · Interaktive Version des Sitzungsprotokolls · Fortschritt und Einstellungen werden ausschließlich lokal in diesem Browser gespeichert (localStorage). Klang wird live im Browser erzeugt, eigene Audiodateien bleiben auf deinem Gerät. Es gibt keine Server-Speicherung und keine Übertragung an Dritte.</p>
 </footer>
 
 <script>
@@ -493,9 +568,11 @@ const FLOW_STEPS = [
   ["Wake-Up","Zählen 1 bis 5: wach, klar, frisch"]
 ];
 
+const SAFETY_SESSIONS = "<b>Vor jeder Audio- und Visual-Session:</b> Binaurale Beats nur mit Kopfhörern, „Ton-Puls“ funktioniert auch ohne. Nicht beim Autofahren oder Bedienen von Maschinen, nicht bei Epilepsie oder Lichtempfindlichkeit, nicht bei akuter psychischer Krise. Die Visuals blitzen nicht, bei Unwohlsein trotzdem sofort beenden. Jede Session endet mit Rückholung, außer dem Einschlaf-Übergang. Die Studienlage zu Beats ist uneinheitlich: Das ist ein Hilfsmittel für den Rahmen, kein Wirkversprechen und kein medizinisches Verfahren.";
 const MODES = {
   session:  { phases: null, key: "pho_checklist_v1", eyebrow: "Interaktives Live-Protokoll", title: "Professional Hypnosis Online", tagline: "7 Phasen · vom Sicherheits-Setup bis zur sicheren Ausleitung", safety: SAFETY_SESSION },
-  impromptu:{ phases: IMPROMPTU_PHASES, key: "pho_impromptu_v1", eyebrow: "Schnell-Ablauf", title: "Impromptu-Hypnose", tagline: "6 Stufen · vom Vorgespräch bis zum sicheren Aufwachen", safety: SAFETY_IMPROMPTU }
+  impromptu:{ phases: IMPROMPTU_PHASES, key: "pho_impromptu_v1", eyebrow: "Schnell-Ablauf", title: "Impromptu-Hypnose", tagline: "6 Stufen · vom Vorgespräch bis zum sicheren Aufwachen", safety: SAFETY_IMPROMPTU },
+  sessions: { phases: [], key: "pho_sessions_v1", eyebrow: "Audio · Visual · Text", title: "Sessions", tagline: "4 fertige Sessions · 7 Text-Induktionen · Audio-Labor · Visuals", sub: "Fertige Sessions mit Stimme, Klangverlauf und Visual, Text-Induktionen zum Vorlesen oder als Live-Prompter und ein Audio-Labor für eigene Beat-Verläufe. Alles läuft lokal im Browser, eigene Dateien verlassen dein Gerät nicht.", safety: SAFETY_SESSIONS }
 };
 MODES.session.phases = SESSION_PHASES;
 
@@ -662,6 +739,11 @@ function applyMode(newMode){
   document.getElementById("heroEyebrow").textContent = m.eyebrow;
   document.getElementById("heroTitle").textContent = m.title;
   document.getElementById("heroTagline").textContent = m.tagline;
+  const sub = document.getElementById("heroSub");
+  if (!sub.dataset.orig) sub.dataset.orig = sub.textContent;
+  sub.textContent = m.sub || sub.dataset.orig;
+  document.body.dataset.mode = mode;
+  if (window.PHOLab) window.PHOLab.show(mode === "sessions");
   document.getElementById("safetyText").innerHTML = m.safety;
   document.querySelectorAll(".mode-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"));
   const flow = document.getElementById("flowBox");
@@ -677,6 +759,935 @@ function applyMode(newMode){
 document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => applyMode(b.dataset.mode)));
 
 applyMode(mode);
+</script>
+<script>
+/* ============================================================
+   SESSIONS-MODUS · Text-Induktionen, Audio (Web Audio), Visuals
+   Alles läuft lokal im Browser: keine Audiodateien, kein Server,
+   keine Übertragung. Klang wird live erzeugt (Web Audio API),
+   Sprache kommt aus der Sprachausgabe des Geräts (optional).
+   ============================================================ */
+(function(){
+"use strict";
+
+/* ---------- Helfer ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const words = s => s.trim().split(/\s+/).length;
+const fmt = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ":" + String(sec % 60).padStart(2, "0"); };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const band = hz => hz < 4 ? "unter Theta (Delta)" : hz < 8 ? "Theta (4–8 Hz)" : hz < 13 ? "Alpha (8–13 Hz)" : "Beta (13–30 Hz)";
+
+/* ============================================================
+   DATEN · Text-Induktionen
+   Jedes Segment: [Sprechtext, Pause danach in Sekunden]
+   ============================================================ */
+const SCRIPTS = [
+  { id:"augen", icon:"👁️", title:"Augenfixation", meta:"Kurz-Induktion · Lidschwere",
+    segs:[
+      ["Setz dich bequem hin. Die Füße stehen fest auf dem Boden, die Arme sind gestützt.", 3],
+      ["Such dir einen Punkt etwas oberhalb deiner Augenhöhe und richte den Blick darauf. Du musst nichts leisten. Du schaust einfach.", 5],
+      ["Atme tief ein … und lang aus.", 6],
+      ["Mit jedem Ausatmen werden die Augenlider ein bisschen schwerer. Vielleicht blinzelst du öfter, vielleicht wird der Punkt unscharf. Beides ist genau richtig.", 6],
+      ["Gleich zähle ich von drei bis eins. Bei eins schließen sich die Augen von selbst, sobald sie bereit sind.", 4],
+      ["Drei … die Lider werden schwer.", 4],
+      ["Zwei … der Blick wird weich.", 4],
+      ["Eins … die Augen schließen sich.", 6],
+      ["Spür, wie die Entspannung von den Augen aus über das Gesicht wandert: Stirn, Wangen, Kiefer.", 5],
+      ["Der Kiefer löst sich, die Zunge liegt locker im Mund, die Schultern sinken.", 8],
+      ["Du bleibst genau so lange hier, wie es dir guttut.", 10]
+    ]},
+  { id:"koerper", icon:"🫧", title:"Körper-Scan", meta:"Progressive Entspannung · Fuß bis Gesicht",
+    segs:[
+      ["Schließ die Augen und spür, wie dein Körper getragen wird: vom Stuhl, vom Boden, von der Unterlage.", 5],
+      ["Wir gehen jetzt einmal durch den Körper. Bei jedem Bereich spannst du kurz an und gibst die Spannung dann wieder ab. Falls irgendwo Schmerz oder ein Krampf droht, lass diese Stelle einfach aus.", 5],
+      ["Beginn bei den Füßen. Spann die Zehen und Füße an … halte … und gib ab. Spür den Unterschied.", 8],
+      ["Jetzt die Unterschenkel und Oberschenkel. Anspannen … halten … und abgeben. Die Beine werden schwer und warm.", 8],
+      ["Das Gesäß und der untere Rücken. Anspannen … halten … abgeben. Der Rücken wird weit.", 8],
+      ["Der Bauch. Beim nächsten Ausatmen sinkt er weich zusammen. Der Atem findet seinen eigenen Rhythmus.", 6],
+      ["Die Hände zu Fäusten … fest … und öffnen. Die Arme liegen schwer und ruhig.", 8],
+      ["Zieh die Schultern Richtung Ohren … halte … und gib sie frei. Noch ein Stück tiefer.", 8],
+      ["Das Gesicht: Augen zusammenkneifen, Kiefer anspannen … und dann alles gleichzeitig weich werden lassen.", 8],
+      ["Dein ganzer Körper ist jetzt schwer, warm und ruhig. Jeder Atemzug vertieft das.", 10],
+      ["Bleib noch eine Weile in dieser Ruhe. Es gibt nichts zu tun.", 12]
+    ]},
+  { id:"atem", icon:"🌬️", title:"Atem-Anker · Vagus-Atmung", meta:"Beta → Alpha · Rhythmus 4 : 6",
+    segs:[
+      ["Setz dich aufrecht und bequem hin und schließ die Augen. Eine Hand liegt auf dem Bauch.", 4],
+      ["Wir atmen jetzt im Rhythmus vier zu sechs: vier Zählzeiten ein, sechs Zählzeiten aus. Die längere Ausatmung ist das Signal, mit dem dein Nervensystem Richtung Ruhe wechselt. Der Vagus-Nerv spielt dabei die Hauptrolle.", 4],
+      ["Ein … zwei … drei … vier. Und aus … zwei … drei … vier … fünf … sechs.", 3],
+      ["Noch einmal. Ein … zwei … drei … vier. Und aus … zwei … drei … vier … fünf … sechs.", 3],
+      ["Du musst nichts erzwingen. Wenn der Rhythmus nicht passt, nimm ihn kürzer, solange die Ausatmung länger bleibt als die Einatmung.", 4],
+      ["Ein … und aus. Mit jedem Ausatmen sinkt dein Körper ein Stück tiefer.", 6],
+      ["Ein … und aus. Die Gedanken ziehen vorbei, du musst ihnen nicht folgen.", 6],
+      ["Ein … und aus. Spür, wie dein Puls ruhiger wird.", 6],
+      ["Lass den Atem jetzt wieder von allein laufen und bleib bei der Ruhe, die da ist.", 12]
+    ]},
+  { id:"frakt", icon:"🔁", title:"Fraktionierung", meta:"Vertiefung · Augen auf, Augen zu",
+    segs:[
+      ["Du sitzt bequem, die Augen sind geschlossen. Wir vertiefen die Ruhe jetzt in drei Runden.", 4],
+      ["Runde eins. Öffne gleich die Augen, schau kurz in den Raum … und schließ sie wieder, sobald du bereit bist. Beim Schließen sinkst du doppelt so tief.", 6],
+      ["Augen auf … und wieder zu. Tiefer. Viel tiefer.", 6],
+      ["Runde zwei. Öffne die Augen noch einmal … und schließe sie. Mit dem Schließen werden Körper und Kopf noch ruhiger.", 6],
+      ["Augen auf … und zu. Noch tiefer.", 6],
+      ["Runde drei. Zum letzten Mal: Augen auf … und zu. Und diesmal sinkst du so tief, wie es dir gerade guttut.", 6],
+      ["Spür den Unterschied zu vorhin. Dein Körper kennt jetzt den Weg in diese Ruhe, und er findet ihn mit jeder Wiederholung schneller.", 12]
+    ]},
+  { id:"anker", icon:"⚓", title:"Anker-Kalibrierung", meta:"Klassische Konditionierung · messbar",
+    segs:[
+      ["Bevor wir beginnen: Bewerte deine Ruhe jetzt auf einer Skala von null bis zehn und merk dir die Zahl.", 6],
+      ["Denk an einen Moment, in dem du dich ruhig und sicher gefühlt hast. Ein echter Moment aus deinem Leben.", 6],
+      ["Sieh, was du damals gesehen hast. Hör, was du gehört hast. Spür, wie sich dein Körper angefühlt hat.", 8],
+      ["Wenn dieses Gefühl stark wird, drück jetzt Daumen und Zeigefinger deiner linken Hand sanft zusammen. Das ist dein Anker.", 8],
+      ["Halte den Druck, solange das Gefühl wächst … und öffne die Finger dann wieder.", 8],
+      ["Atme aus und lass das Bild verblassen.", 6],
+      ["Wir wiederholen das noch zwei Mal. Der Anker wirkt durch Wiederholung. So funktioniert klassische Konditionierung.", 4],
+      ["Wieder der ruhige Moment. Sehen … Hören … Spüren. Und wenn das Gefühl stark wird: Daumen und Zeigefinger zusammen.", 12],
+      ["Finger öffnen … kurz durchatmen.", 8],
+      ["Ein letztes Mal: der ruhige Moment … das Gefühl wird stark … Anker setzen … halten.", 12],
+      ["Finger öffnen. Jetzt der Test: Löse den Anker aus, ohne an das Bild zu denken, und achte darauf, ob ein Hauch der Ruhe zurückkommt.", 12],
+      ["Bewerte noch einmal von null bis zehn. Notier beide Zahlen. Der Unterschied ist dein Messwert.", 6]
+    ]},
+  { id:"rueck", icon:"☀️", title:"Rückholung · 1 bis 5", meta:"Wake-Up · gehört an jedes Ende",
+    segs:[
+      ["Gleich kehrst du wieder ganz in den Alltag zurück. Alles, was wir ausprobiert haben, löst sich dabei vollständig auf. Dein Körper ist ganz normal, deine Hände sind frei, dein Kopf ist klar.", 4],
+      ["Ich zähle von eins bis fünf. Bei fünf öffnest du die Augen und bist vollkommen wach.", 3],
+      ["Eins … dein Kreislauf stabilisiert sich auf einem normalen Niveau.", 3],
+      ["Zwei … Frische kehrt in deinen ganzen Körper zurück.", 3],
+      ["Drei … dein Kopf wird hellwach, klar und aufmerksam.", 3],
+      ["Vier … nimm einen tiefen, erfrischenden Atemzug und beweg Finger und Zehen.", 4],
+      ["Fünf … Augen auf! Vollkommen wach, klar und frisch.", 5],
+      ["Willkommen zurück. Trink gleich ein Glas Wasser und steh in Ruhe auf.", 4]
+    ]},
+  { id:"schlaf", icon:"🌙", title:"Einschlaf-Übergang", meta:"Nur zum Einschlafen · ohne Rückholung",
+    segs:[
+      ["Leg dich bequem hin. Das hier ist eine Einschlaf-Session. Du musst am Ende nicht aufwachen, du darfst einfach in den Schlaf gleiten.", 5],
+      ["Atme tief ein und lang aus. Mit jedem Ausatmen wird die Unterlage ein bisschen weicher.", 8],
+      ["Der Tag bleibt Stück für Stück hinter dir. Alles, was noch zu erledigen ist, wartet bis morgen.", 6],
+      ["Spür die Füße … schwer und warm. Die Beine … schwer und warm. Der Rücken … getragen. Die Arme … schwer. Das Gesicht … weich.", 10],
+      ["Stell dir einen Ort vor, an dem es dunkel, warm und still ist. Dein Körper kennt diesen Ort.", 8],
+      ["Mit jedem Atemzug sinkst du ein kleines Stück tiefer. Die Gedanken werden langsamer, die Pausen zwischen ihnen länger.", 12],
+      ["Du bist sicher, du bist müde auf die gute Art. Der Schlaf kommt von selbst.", 14],
+      ["Gute Nacht.", 20]
+    ]}
+];
+const SCRIPT = Object.fromEntries(SCRIPTS.map(s => [s.id, s]));
+
+/* ============================================================
+   DATEN · Kombinierte Sessions (Sprechtext + Klang + Visual)
+   beat = Verlauf des Beats in Hz über den Sitzungsverlauf
+          ([Anteil 0–1, Hz]) — die Brainwave-Transition.
+   ============================================================ */
+const SESSIONS = [
+  { id:"reset", icon:"🌬️", title:"Atem-Reset", scripts:["atem","rueck"], visual:"breath",
+    desc:"Schneller Reset zwischendurch: Atem-Anker 4 : 6 mit ruhigem Beat, danach Rückholung.",
+    beat:[[0,15],[0.5,11],[0.8,10],[1,13]], noise:"pink", level:0.16, tags:["Beta → Alpha","Atem 4 : 6","Vagus-Nerv"] },
+  { id:"tiefe", icon:"🌀", title:"Tiefe Ruhe", scripts:["augen","koerper","rueck"], visual:"spiral",
+    desc:"Augenfixation, Körper-Scan und eine Phase im Theta-Bereich, danach geführte Rückholung.",
+    beat:[[0,11],[0.3,8.5],[0.65,6],[0.82,7],[0.92,10],[1,14]], noise:"pink", level:0.16, tags:["Alpha → Theta","Spirale","Körper-Scan"] },
+  { id:"anker", icon:"⚓", title:"Anker-Kalibrierung", scripts:["atem","anker","rueck"], visual:"point",
+    desc:"Atem-Warm-up, dann Anker setzen und testen. Mit Skala 0–10 vorher und nachher als Messwert.",
+    beat:[[0,13],[0.35,10],[0.8,9.5],[1,13]], noise:"pink", level:0.14, tags:["Alpha","Klassische Konditionierung","Messwert"] },
+  { id:"schlaf", icon:"🌙", title:"Einschlafen", scripts:["schlaf"], visual:"rings", dim:true, sleep:true,
+    desc:"Langsamer Übergang in den Schlaf. Beat sinkt bis zur Untergrenze von Theta, braunes Rauschen, am Ende blendet alles aus.",
+    beat:[[0,8],[0.55,6],[1,4]], noise:"brown", level:0.22, tags:["Alpha → Theta","Braunes Rauschen","ohne Rückholung"] }
+];
+const SESSION = Object.fromEntries(SESSIONS.map(s => [s.id, s]));
+
+const VISUALS = [
+  { id:"spiral", icon:"🌀", title:"Spirale", desc:"Gold-Spirale, dreht sich langsam. Alle Muster-Wechsel liegen unter 0,3 pro Sekunde." },
+  { id:"rings",  icon:"◎",  title:"Ringe",   desc:"Ruhig nach innen wandernde Ringe, weich und ohne Blitze." },
+  { id:"breath", icon:"🫁", title:"Atemkreis", desc:"Kreis wächst beim Einatmen und schrumpft beim Ausatmen. Takt einstellbar, Standard 4 : 6." },
+  { id:"point",  icon:"●",  title:"Fixpunkt", desc:"Ein ruhiger Punkt zum Fixieren, mit sehr langsamem Halo." }
+];
+
+const DEFAULTS = { voice:true, voiceName:"", rate:0.85, caps:true, beat:"binaural", vol:0.5,
+                   lab:{ mode:"binaural", carrier:200, b0:14, b1:6, mins:10, noise:"pink", level:0.16, vol:0.5 } };
+const S = Object.assign({}, DEFAULTS, store.get("pho_lab_v1", {}));
+S.lab = Object.assign({}, DEFAULTS.lab, S.lab || {});
+const saveS = () => store.set("pho_lab_v1", S);
+
+function beatAt(path, f){
+  f = clamp(f, 0, 1);
+  for (let i = 1; i < path.length; i++){
+    if (f <= path[i][0]){
+      const a = path[i-1], b = path[i], span = (b[0] - a[0]) || 1;
+      return a[1] + (b[1] - a[1]) * ((f - a[0]) / span);
+    }
+  }
+  return path[path.length-1][1];
+}
+function buildSegs(sess){
+  const segs = [];
+  sess.scripts.forEach(id => SCRIPT[id].segs.forEach(s => segs.push({ t:s[0], pause:s[1] })));
+  return segs;
+}
+const wps = rate => 2.4 * rate;            // Wörter pro Sekunde bei Sprechtempo 1,0
+const estSeg = (seg, rate) => words(seg.t) / wps(rate) + seg.pause;
+const estTotal = (segs, rate) => segs.reduce((a, s) => a + estSeg(s, rate), 0);
+
+
+/* ============================================================
+   AUDIO-ENGINE (Web Audio API)
+   binaural: links Trägerton, rechts Trägerton + Beat (Kopfhörer!)
+   iso:      ein Ton, im Beat-Takt weich ein- und ausgeblendet
+             (wirkt auch über Lautsprecher)
+   Rauschen: rosa oder braun, nahtlos geloopt
+   ============================================================ */
+const Engine = (() => {
+  let ctx = null, master = null, toneGain = null, noiseGain = null;
+  let oscL = null, oscR = null, lfo = null, lfoDepth = null, pulse = null, noiseSrc = null;
+  let userEl = null, userSrc = null, userGain = null;
+  let cur = null, running = false;
+
+  function ensure(){
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.channelCount = 2; master.channelCountMode = "explicit"; master.channelInterpretation = "speakers";   // Mono-Quellen auf beide Ohren
+    master.connect(ctx.destination);
+    return ctx;
+  }
+  const supported = () => !!(window.AudioContext || window.webkitAudioContext);
+
+  const noiseCache = {};
+  function noiseBuffer(kind){
+    if (noiseCache[kind]) return noiseCache[kind];
+    const sr = ctx.sampleRate, N = Math.floor(sr * 8), F = Math.floor(sr * 0.6), tot = N + F;
+    const buf = ctx.createBuffer(2, N, sr);
+    for (let ch = 0; ch < 2; ch++){
+      const raw = new Float32Array(tot);
+      if (kind === "brown"){
+        let last = 0;
+        for (let i = 0; i < tot; i++){ const w = Math.random()*2-1; last = (last + 0.02*w) / 1.02; raw[i] = last * 3.5; }
+      } else {
+        let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+        for (let i = 0; i < tot; i++){
+          const w = Math.random()*2-1;
+          b0 = 0.99886*b0 + w*0.0555179; b1 = 0.99332*b1 + w*0.0750759; b2 = 0.96900*b2 + w*0.1538520;
+          b3 = 0.86650*b3 + w*0.3104856; b4 = 0.55000*b4 + w*0.5329522; b5 = -0.7616*b5 - w*0.0168980;
+          raw[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.11; b6 = w*0.115926;
+        }
+      }
+      // Nahtloser Loop: Anfang mit der Fortsetzung am Ende überblenden
+      const out = buf.getChannelData(ch);
+      for (let i = 0; i < N; i++) out[i] = raw[i];
+      for (let i = 0; i < F; i++){
+        const a = Math.sin(Math.PI/2 * i/F), b = Math.cos(Math.PI/2 * i/F);
+        out[i] = raw[i]*a + raw[N+i]*b;
+      }
+    }
+    noiseCache[kind] = buf;
+    return buf;
+  }
+
+  function stopNodes(){
+    [oscL, oscR, lfo, noiseSrc].forEach(n => { try{ n && n.stop(); }catch(e){} });
+    [oscL, oscR, lfo, lfoDepth, pulse, toneGain, noiseGain, noiseSrc, userGain, userSrc].forEach(n => { try{ n && n.disconnect(); }catch(e){} });
+    if (userEl){ try{ userEl.pause(); }catch(e){} userEl = null; }
+    userSrc = null; userGain = null;
+    oscL = oscR = lfo = lfoDepth = pulse = toneGain = noiseGain = noiseSrc = null;
+  }
+
+  // cfg: {mode:'binaural'|'iso'|'off', carrier, beat, noise:'none'|'pink'|'brown', level, vol, fadeIn, file:File|null}
+  function start(c){
+    const ac = ensure();
+    if (!ac) return false;
+    if (ac.state === "suspended") ac.resume();
+    hardStop();
+    cur = Object.assign({ mode:"binaural", carrier:200, beat:10, noise:"none", level:0.16, vol:0.5, fadeIn:3 }, c);
+    const now = ac.currentTime;
+
+    if (cur.mode !== "off"){
+      toneGain = ac.createGain();
+      toneGain.gain.value = cur.mode === "iso" ? 0.32 : 0.22;
+      toneGain.connect(master);
+      if (cur.mode === "binaural"){
+        const merger = ac.createChannelMerger(2);
+        const gl = ac.createGain(), gr = ac.createGain();
+        oscL = ac.createOscillator(); oscR = ac.createOscillator();
+        oscL.type = oscR.type = "sine";
+        oscL.frequency.value = cur.carrier;
+        oscR.frequency.value = cur.carrier + cur.beat;
+        oscL.connect(gl); oscR.connect(gr);
+        gl.connect(merger, 0, 0); gr.connect(merger, 0, 1);
+        merger.connect(toneGain);
+        oscL.start(now); oscR.start(now);
+      } else {
+        oscL = ac.createOscillator(); oscL.type = "sine"; oscL.frequency.value = cur.carrier;
+        pulse = ac.createGain(); pulse.gain.value = 0.5;
+        lfo = ac.createOscillator(); lfo.type = "sine"; lfo.frequency.value = cur.beat;
+        lfoDepth = ac.createGain(); lfoDepth.gain.value = 0.5;
+        lfo.connect(lfoDepth); lfoDepth.connect(pulse.gain);
+        oscL.connect(pulse); pulse.connect(toneGain);
+        oscL.start(now); lfo.start(now);
+      }
+    }
+    if (cur.noise && cur.noise !== "none"){
+      noiseGain = ac.createGain();
+      noiseGain.gain.value = cur.level;
+      noiseGain.connect(master);
+      noiseSrc = ac.createBufferSource();
+      noiseSrc.buffer = noiseBuffer(cur.noise);
+      noiseSrc.loop = true;
+      noiseSrc.connect(noiseGain);
+      noiseSrc.start(now);
+    }
+    if (cur.file){
+      try{
+        userEl = new Audio();
+        userEl.src = URL.createObjectURL(cur.file);
+        userEl.loop = true;
+        userSrc = ac.createMediaElementSource(userEl);
+        userGain = ac.createGain(); userGain.gain.value = 0.9;
+        userSrc.connect(userGain); userGain.connect(master);
+        userEl.play().catch(() => {});
+      }catch(e){ userEl = null; }
+    }
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(0, now);
+    master.gain.linearRampToValueAtTime(cur.vol, now + Math.max(0.1, cur.fadeIn));
+    running = true;
+    return true;
+  }
+
+  function setBeat(hz, secs){
+    if (!ctx || !running || !cur || cur.mode === "off") return;
+    cur.beat = hz;
+    const now = ctx.currentTime, d = Math.max(0.05, secs || 0.05);
+    if (cur.mode === "binaural" && oscR){
+      oscR.frequency.cancelScheduledValues(now);
+      oscR.frequency.setValueAtTime(oscR.frequency.value, now);
+      oscR.frequency.linearRampToValueAtTime(cur.carrier + hz, now + d);
+    } else if (cur.mode === "iso" && lfo){
+      lfo.frequency.cancelScheduledValues(now);
+      lfo.frequency.setValueAtTime(lfo.frequency.value, now);
+      lfo.frequency.linearRampToValueAtTime(hz, now + d);
+    }
+  }
+  function currentBeat(){
+    if (!ctx || !running || !cur || cur.mode === "off") return null;
+    if (cur.mode === "binaural" && oscR) return oscR.frequency.value - cur.carrier;
+    if (cur.mode === "iso" && lfo) return lfo.frequency.value;
+    return null;
+  }
+  function setVolume(v){
+    if (!ctx || !master) return;
+    if (cur) cur.vol = v;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+  }
+  function setNoiseLevel(v){
+    if (noiseGain && ctx){ noiseGain.gain.setTargetAtTime(v, ctx.currentTime, 0.05); }
+  }
+  function pause(){ if (ctx && running && ctx.state === "running") ctx.suspend(); if (userEl) try{ userEl.pause(); }catch(e){} }
+  function resume(){ if (ctx && ctx.state === "suspended") ctx.resume(); if (userEl) userEl.play().catch(() => {}); }
+
+  function stop(fade){
+    if (!ctx || !running) return;
+    running = false;
+    const f = fade == null ? 2 : fade, now = ctx.currentTime;
+    if (ctx.state === "suspended") ctx.resume();
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(0, now + Math.max(0.05, f));
+    setTimeout(() => {
+      if (running) return;           // inzwischen neu gestartet
+      stopNodes();
+    }, Math.max(80, f * 1000 + 120));
+  }
+  function hardStop(){
+    if (ctx && master){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.value = 0; }
+    stopNodes();
+    running = false;
+  }
+  return { start, stop, setBeat, currentBeat, setVolume, setNoiseLevel, pause, resume, supported, isRunning: () => running };
+})();
+
+/* ============================================================
+   VISUALS (Canvas 2D) — bewusst ohne Blitze und Flackern:
+   Muster-Wechsel unter 0,3 pro Sekunde, nur weiche Bewegung.
+   ============================================================ */
+const COL = { bg:"#1B2845", surf:"#243358", gold:"#D4A574", beige:"#F7F4EE" };
+const Visuals = {
+  spiral(g, w, h, t, o){
+    const cx = w/2, cy = h/2, R = Math.hypot(cx, cy) * 1.05, turns = 7, arms = 2;
+    g.fillStyle = COL.bg; g.fillRect(0, 0, w, h);
+    g.save(); g.translate(cx, cy);
+    g.rotate(t * (RM ? 0.01 : 0.07) * o.speed * Math.PI * 2);
+    g.lineCap = "round";
+    const th1 = turns * Math.PI * 2, band = (R / turns) / arms;
+    for (let a = 0; a < arms; a++){
+      g.beginPath();
+      for (let th = 0; th <= th1; th += 0.06){
+        const r = (th / th1) * R, ang = th + a * Math.PI;
+        const x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+        th === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.lineWidth = band * 0.95;
+      g.strokeStyle = a === 0 ? "rgba(212,165,116,.92)" : COL.surf;
+      g.stroke();
+    }
+    g.restore();
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, Math.min(cx, cy) * 0.5);
+    gr.addColorStop(0, "rgba(27,40,69,.9)"); gr.addColorStop(1, "rgba(27,40,69,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = COL.gold; g.beginPath(); g.arc(cx, cy, Math.max(3, Math.min(w, h) * 0.008), 0, 7); g.fill();
+  },
+  rings(g, w, h, t, o){
+    const cx = w/2, cy = h/2, R = Math.hypot(cx, cy), sp = Math.min(w, h) / 6.5;
+    g.fillStyle = COL.bg; g.fillRect(0, 0, w, h);
+    const frac = (t * (RM ? 0.02 : 0.16) * o.speed) % 1;
+    for (let k = 0; k < 14; k++){
+      const r = (k + 1 - frac) * sp;
+      if (r <= 0 || r > R) continue;
+      const a = (0.1 + 0.55 * (1 - r / R)) * (o.dim ? 0.55 : 1);
+      g.beginPath(); g.arc(cx, cy, r, 0, 7);
+      g.lineWidth = sp * 0.26; g.strokeStyle = "rgba(212,165,116," + a.toFixed(3) + ")"; g.stroke();
+    }
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, sp * 1.1);
+    gr.addColorStop(0, "rgba(27,40,69,1)"); gr.addColorStop(1, "rgba(27,40,69,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  },
+  breath(g, w, h, t, o){
+    const cx = w/2, cy = h * 0.58, m = Math.min(w, h), rMin = m * 0.12, rMax = m * 0.28;
+    const inn = o.breathIn || 4, out = o.breathOut || 6, hold = 0.5, cyc = inn + hold + out + hold;
+    const x = t % cyc; let p, label;
+    if (x < inn){ p = 0.5 - 0.5 * Math.cos(Math.PI * x / inn); label = "ein"; }
+    else if (x < inn + hold){ p = 1; label = "halten"; }
+    else if (x < inn + hold + out){ p = 0.5 + 0.5 * Math.cos(Math.PI * (x - inn - hold) / out); label = "aus"; }
+    else { p = 0; label = "halten"; }
+    g.fillStyle = COL.bg; g.fillRect(0, 0, w, h);
+    const r = rMin + (rMax - rMin) * p;
+    const gl = g.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.6);
+    gl.addColorStop(0, "rgba(212,165,116," + (0.25 + 0.25 * p).toFixed(3) + ")"); gl.addColorStop(1, "rgba(212,165,116,0)");
+    g.fillStyle = gl; g.fillRect(0, 0, w, h);
+    g.beginPath(); g.arc(cx, cy, r, 0, 7);
+    g.fillStyle = "rgba(212,165,116,.18)"; g.fill();
+    g.lineWidth = Math.max(2, m * 0.006); g.strokeStyle = COL.gold; g.stroke();
+    g.fillStyle = COL.beige; g.font = "500 " + Math.round(m * 0.04) + "px 'DM Sans', system-ui, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, cx, cy);
+  },
+  point(g, w, h, t, o){
+    const cx = w/2, cy = h * 0.42, m = Math.min(w, h);
+    g.fillStyle = COL.bg; g.fillRect(0, 0, w, h);
+    const pulse = RM ? 0.5 : 0.5 + 0.5 * Math.sin(t * 0.1 * o.speed * Math.PI * 2);
+    const rad = m * (0.16 + 0.05 * pulse);
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    gr.addColorStop(0, "rgba(212,165,116,.55)"); gr.addColorStop(1, "rgba(212,165,116,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.beginPath(); g.arc(cx, cy, Math.max(5, m * 0.011), 0, 7); g.fillStyle = COL.gold; g.fill();
+  }
+};
+
+
+/* ============================================================
+   SPRACHAUSGABE (optional, Gerätestimme)
+   ============================================================ */
+const Voice = (() => {
+  const ok = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  let voices = [];
+  function load(){ if (ok) voices = (speechSynthesis.getVoices() || []).filter(v => /^de/i.test(v.lang)); return voices; }
+  if (ok){ load(); try{ speechSynthesis.addEventListener("voiceschanged", load); }catch(e){} }
+  function unlock(){ // iOS: Sprachausgabe muss aus einer Nutzer-Geste heraus „geweckt“ werden
+    if (!ok) return;
+    try{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+  }
+  function pick(){ const n = S.voiceName; return voices.find(v => v.name === n) || voices.find(v => /de-DE/i.test(v.lang)) || voices[0] || null; }
+  function cancel(){ if (ok) try{ speechSynthesis.cancel(); }catch(e){} }
+  // liefert 'end' | 'err'
+  function say(text, rate){
+    return new Promise(res => {
+      let done = false, wd = null;
+      const fin = r => { if (done) return; done = true; clearTimeout(wd); res(r); };
+      try{
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "de-DE"; const v = pick(); if (v) u.voice = v;
+        u.rate = rate; u.pitch = 0.95; u.volume = 1;
+        u.onend = () => fin("end"); u.onerror = () => fin("err");
+        wd = setTimeout(() => { cancel(); fin("end"); }, (words(text) / wps(rate)) * 2000 + 6000);
+        speechSynthesis.speak(u);
+      }catch(e){ fin("err"); }
+    });
+  }
+  return { ok, voices: () => load(), unlock, say, cancel, hasDe: () => load().length > 0 };
+})();
+
+/* ============================================================
+   PLAYER (Vollbild: Visual + Klang + Untertitel/Stimme)
+   ============================================================ */
+const Player = (() => {
+  let root, canvas, g, capEl, titleEl, progEl, timeEl, pauseBtn, skipBtn, closeBtn, visSel, volIn, spdIn;
+  let raf = 0, lastTs = 0, t = 0, run = 0, paused = false, open = false, skipFlag = false, finished = false;
+  let vis = "spiral", speed = 1, opts = {}, segs = [], est = [], total = 0, cum = 0, segT = 0, curEst = 0, tRun = 0;
+  let lastFocus = null, wake = null, pausedMid = false, resumers = [];
+  let breath = { breathIn:4, breathOut:6 };
+
+  function build(){
+    root = el("div", "ov");
+    root.id = "player"; root.hidden = true;
+    root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Session-Player");
+    root.innerHTML =
+      '<canvas class="pl-canvas" role="img" aria-label="Animiertes Entspannungs-Visual"></canvas>' +
+      '<div class="pl-top"><span class="pl-title" id="plTitle"></span><button type="button" id="plClose">Beenden ✕</button></div>' +
+      '<div class="pl-cap" id="plCap" aria-live="polite"></div>' +
+      '<div class="pl-bottom"><div class="pl-prog" aria-hidden="true"><i id="plProg"></i></div>' +
+      '<div class="pl-ctrl">' +
+        '<button type="button" id="plPause">⏸ Pause</button><button type="button" id="plSkip">Weiter ▸</button>' +
+        '<label>Visual <select id="plVis" aria-label="Visual wählen">' + VISUALS.map(v => '<option value="' + v.id + '">' + v.title + '</option>').join("") + '</select></label>' +
+        '<label>Klang <input type="range" id="plVol" min="0" max="1" step="0.01" aria-label="Klang-Lautstärke"></label>' +
+        '<label>Tempo <input type="range" id="plSpd" min="0.4" max="1.6" step="0.05" value="1" aria-label="Visual-Tempo"></label>' +
+        '<span class="pl-time" id="plTime">0:00</span></div></div>';
+    document.body.appendChild(root);
+    canvas = $(".pl-canvas", root); g = canvas.getContext("2d");
+    capEl = $("#plCap", root); titleEl = $("#plTitle", root); progEl = $("#plProg", root); timeEl = $("#plTime", root);
+    pauseBtn = $("#plPause", root); skipBtn = $("#plSkip", root); closeBtn = $("#plClose", root);
+    visSel = $("#plVis", root); volIn = $("#plVol", root); spdIn = $("#plSpd", root);
+    closeBtn.addEventListener("click", close);
+    pauseBtn.addEventListener("click", togglePause);
+    skipBtn.addEventListener("click", () => { skipFlag = true; Voice.cancel(); });
+    visSel.addEventListener("change", () => { vis = visSel.value; });
+    volIn.addEventListener("input", () => { if (!(opts.engine)){ S.vol = +volIn.value; saveS(); } Engine.setVolume(+volIn.value); });
+    spdIn.addEventListener("input", () => { speed = +spdIn.value; });
+    window.addEventListener("resize", () => { if (open) size(); });
+  }
+  function size(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr); canvas.height = Math.round(window.innerHeight * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function frame(ts){
+    if (!open) return;
+    const dt = Math.min(0.1, (ts - (lastTs || ts)) / 1000); lastTs = ts;
+    if (!paused){ t += dt; segT += dt; tRun += dt; }
+    Visuals[vis](g, window.innerWidth, window.innerHeight, t, { speed, dim: opts.dim, breathIn: breath.breathIn, breathOut: breath.breathOut });
+    if (opts.free){
+      timeEl.textContent = fmt(tRun) + (opts.limit ? " / " + fmt(opts.limit) : "");
+      if (opts.limit) progEl.style.width = clamp(tRun / opts.limit * 100, 0, 100) + "%";
+    } else {
+      const done = finished ? total : cum + Math.min(segT, curEst);
+      progEl.style.width = clamp(done / (total || 1) * 100, 0, 100) + "%";
+      timeEl.textContent = fmt(tRun) + " / ca. " + fmt(total);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  // wartet Sekunden (zählt nur, wenn nicht pausiert); bricht bei Skip/Abbruch ab
+  function wait(sec, my){
+    return new Promise(res => {
+      let left = sec * 1000, prev = performance.now();
+      const id = setInterval(() => {
+        const now = performance.now(), dt = now - prev; prev = now;
+        if (my !== run || skipFlag){ clearInterval(id); res(); return; }
+        if (!paused){ left -= dt; if (left <= 0){ clearInterval(id); res(); } }
+      }, 100);
+    });
+  }
+  function waitResume(my){ return new Promise(res => { if (!paused || my !== run) return res(); resumers.push(res); }); }
+  async function say(text, my){
+    const useVoice = S.voice && Voice.ok && Voice.hasDe();
+    if (!useVoice){ await wait(words(text) / wps(S.rate), my); return; }
+    for (;;){
+      pausedMid = false;
+      const r = await Voice.say(text, S.rate);
+      if (my !== run || skipFlag) return;
+      if (pausedMid){ await waitResume(my); if (my !== run || skipFlag) return; continue; }
+      if (r === "err"){ await wait(words(text) / wps(S.rate), my); }
+      return;
+    }
+  }
+  function togglePause(){
+    if (!open) return;
+    paused = !paused;
+    pauseBtn.textContent = paused ? "▶ Weiter" : "⏸ Pause";
+    if (paused){ pausedMid = true; Voice.cancel(); Engine.pause(); }
+    else { Engine.resume(); const r = resumers; resumers = []; r.forEach(f => f()); }
+  }
+  function showCap(text){
+    capEl.style.opacity = 0;
+    setTimeout(() => { capEl.textContent = S.caps ? text : ""; capEl.style.opacity = 1; }, 300);
+  }
+  async function sequence(my){
+    cum = 0;
+    for (let i = 0; i < segs.length; i++){
+      if (my !== run) return;
+      skipFlag = false; segT = 0; curEst = est[i];
+      const f1 = (cum + est[i]) / total;
+      Engine.setBeat(beatAt(opts.beat, f1), est[i]);
+      showCap(segs[i].t);
+      await say(segs[i].t, my);
+      if (my !== run) return;
+      if (!skipFlag) await wait(segs[i].pause, my);
+      cum += est[i];
+    }
+    if (my !== run) return;
+    finished = true; skipFlag = false;
+    const fade = opts.sleep ? 14 : 6;
+    Engine.stop(fade);
+    showCap(opts.sleep ? "Gute Nacht." : "Session beendet. Trink in Ruhe etwas Wasser.");
+    skipBtn.hidden = true; pauseBtn.hidden = true;
+    closeBtn.textContent = "Schließen ✕";
+  }
+
+  // o: {title, scripts[]|segs[], visual, beat:[[f,hz]], noise, level, sleep, dim, free, limit(sec), labCfg}
+  function start(o){
+    if (!root) build();
+    Voice.cancel(); Voice.unlock();
+    opts = o; run++; const my = run;
+    open = true; paused = false; finished = false; skipFlag = false; pausedMid = false; resumers = [];
+    t = 0; segT = 0; tRun = 0; cum = 0;
+    vis = o.visual || "spiral"; visSel.value = vis; speed = 1; spdIn.value = 1; volIn.value = (o.engine && o.engine.vol != null) ? o.engine.vol : S.vol;
+    breath = { breathIn: (o.breathIn || 4), breathOut: (o.breathOut || 6) };
+    titleEl.textContent = o.title; capEl.textContent = ""; progEl.style.width = "0%";
+    pauseBtn.hidden = false; skipBtn.hidden = !!o.free; closeBtn.textContent = "Beenden ✕"; pauseBtn.textContent = "⏸ Pause";
+    lastFocus = document.activeElement;
+    root.hidden = false; document.body.style.overflow = "hidden";
+    size(); lastTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    try{ if (navigator.wakeLock) navigator.wakeLock.request("screen").then(w => { wake = w; }).catch(() => {}); }catch(e){}
+    closeBtn.focus();
+
+    // Klang
+    if (!o.silent){
+      const beat0 = o.free ? (o.beat0 || 10) : beatAt(o.beat, 0);
+      Engine.start(o.engine || { mode: S.beat, carrier: 200, beat: beat0, noise: o.noise || "none", level: o.level || 0.16, vol: S.vol, fadeIn: 3 });
+      if (o.afterStart) o.afterStart();
+    }
+
+    if (o.free){
+      if (o.limit){ (async () => { await wait(o.limit, my); if (my === run){ Engine.stop(6); finished = true; showCap("Zeit abgelaufen."); } })(); }
+      return;
+    }
+    segs = o.segs; est = segs.map(s => estSeg(s, S.rate)); total = est.reduce((a, b) => a + b, 0);
+    (async () => { await wait(2.5, my); if (my === run) sequence(my); })();
+  }
+  function close(){
+    if (!open) return;
+    open = false; run++; paused = false; resumers.forEach(f => f()); resumers = [];
+    cancelAnimationFrame(raf);
+    Voice.cancel(); Engine.stop(finished ? 0.5 : 1.5);
+    root.hidden = true; document.body.style.overflow = "";
+    try{ wake && wake.release(); }catch(e){} wake = null;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  return { start, close, togglePause, isOpen: () => open };
+})();
+
+/* ============================================================
+   PROMPTER (großer, scrollender Sprechtext zum Live-Vorlesen)
+   ============================================================ */
+const Prompter = (() => {
+  let root, box, txt, playBtn, spdIn, sizeIn, titleEl, raf = 0, last = 0, pos = 0, playing = false, open = false, lastFocus = null;
+  function build(){
+    root = el("div", "ov prompter"); root.hidden = true;
+    root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Sprechtext-Prompter");
+    root.innerHTML =
+      '<div class="pr-top"><b id="prTitle"></b><button type="button" id="prClose">Schließen ✕</button></div>' +
+      '<div class="pr-scroll" id="prBox" tabindex="0"><div class="pr-text" id="prTxt"></div></div>' +
+      '<div class="pr-ctrl"><button type="button" id="prPlay">▶ Start</button>' +
+      '<label>Tempo <input type="range" id="prSpd" min="6" max="90" value="26" aria-label="Scroll-Tempo"></label>' +
+      '<label>Schrift <input type="range" id="prSize" min="20" max="56" value="30" aria-label="Schriftgröße"></label></div>';
+    document.body.appendChild(root);
+    box = $("#prBox", root); txt = $("#prTxt", root); playBtn = $("#prPlay", root); spdIn = $("#prSpd", root); sizeIn = $("#prSize", root); titleEl = $("#prTitle", root);
+    $("#prClose", root).addEventListener("click", close);
+    playBtn.addEventListener("click", toggle);
+    sizeIn.addEventListener("input", () => { txt.style.fontSize = sizeIn.value + "px"; });
+    box.addEventListener("wheel", () => { pos = box.scrollTop; }, { passive: true });
+    box.addEventListener("touchmove", () => { pos = box.scrollTop; }, { passive: true });
+  }
+  function tick(ts){
+    if (!open) return;
+    const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts;
+    if (playing){
+      if (Math.abs(box.scrollTop - pos) > 3) pos = box.scrollTop;
+      pos += +spdIn.value * dt; box.scrollTop = pos;
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) toggle(false);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function toggle(force){
+    playing = typeof force === "boolean" ? force : !playing;
+    playBtn.textContent = playing ? "⏸ Pause" : "▶ Start";
+    last = 0;
+  }
+  function start(script){
+    if (!root) build();
+    titleEl.textContent = script.title;
+    txt.innerHTML = script.segs.map(s => '<p>' + esc(s[0]) + '</p><p class="pr-pause">· · ·  Pause ' + s[1] + ' s</p>').join("") + '<p class="pr-pause">— Ende —</p>';
+    txt.style.fontSize = sizeIn.value + "px";
+    box.scrollTop = 0; pos = 0; playing = false; playBtn.textContent = "▶ Start";
+    lastFocus = document.activeElement;
+    root.hidden = false; open = true; document.body.style.overflow = "hidden";
+    last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    playBtn.focus();
+  }
+  function close(){
+    if (!open) return;
+    open = false; playing = false; cancelAnimationFrame(raf);
+    root.hidden = true; document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  return { start, close, toggle, isOpen: () => open };
+})();
+
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (e.key === "Escape"){ if (Player.isOpen()) Player.close(); else if (Prompter.isOpen()) Prompter.close(); return; }
+  if (e.key === " " && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(tag)){
+    if (Player.isOpen()){ e.preventDefault(); Player.togglePause(); }
+    else if (Prompter.isOpen()){ e.preventDefault(); Prompter.toggle(); }
+  }
+});
+
+/* ============================================================
+   UI: Tabs · Sessions · Text · Audio-Labor · Visuals
+   ============================================================ */
+const Lab = (() => {
+  let root, built = false, labTick = 0;
+
+
+  function sessionMinutes(sess){ return Math.round(estTotal(buildSegs(sess), S.rate) / 60); }
+
+  function tabs(){
+    return '<div class="lab-tabs" role="tablist" aria-label="Bereiche">' +
+      [["sessions","🎧 Sessions"],["text","📝 Text-Induktionen"],["audio","🎚️ Audio-Labor"],["visual","🌀 Visuals"]]
+      .map((t, i) => '<button type="button" class="lab-tab" role="tab" id="tab-' + t[0] + '" aria-controls="pane-' + t[0] + '" aria-selected="' + (i === 0) + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join("") + '</div>';
+  }
+
+  function paneSessions(){
+    const voices = Voice.voices();
+    const vOpts = voices.length ? voices.map(v => '<option value="' + esc(v.name) + '"' + (v.name === S.voiceName ? " selected" : "") + '>' + esc(v.name) + '</option>').join("") : '<option value="">keine deutsche Stimme gefunden</option>';
+    return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">⚙️</span><h2>Einstellungen</h2></div>' +
+      '<div class="lab-set" style="margin-top:12px">' +
+      '<label class="check"><input type="checkbox" id="sVoice"' + (S.voice ? " checked" : "") + '> Stimme (Gerätestimme) sprechen lassen</label>' +
+      '<label class="field"><b>Stimme</b><select id="sVoiceName">' + vOpts + '</select></label>' +
+      '<label class="field"><b>Sprechtempo <span id="sRateV">' + S.rate.toFixed(2) + '</span></b><input type="range" id="sRate" min="0.6" max="1.1" step="0.05" value="' + S.rate + '"></label>' +
+      '<label class="check"><input type="checkbox" id="sCaps"' + (S.caps ? " checked" : "") + '> Untertitel einblenden</label>' +
+      '<label class="field"><b>Beat-Art</b><select id="sBeat"><option value="binaural">Binaural (Kopfhörer)</option><option value="iso">Ton-Puls (ohne Kopfhörer)</option><option value="off">Aus (nur Rauschen)</option></select></label>' +
+      '</div><p class="lab-note" style="margin-top:12px">Ohne Stimme laufen die Untertitel im Sprechtempo mit. So kannst du den Text auch selbst live sprechen. Zeitangaben sind Schätzungen und hängen vom Sprechtempo ab.</p></div>' +
+      SESSIONS.map(s =>
+        '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">' + s.icon + '</span><h2>' + esc(s.title) + '</h2></div>' +
+        '<div class="lab-meta">ca. <span data-smin="' + s.id + '">' + sessionMinutes(s) + '</span> Min · ' + s.scripts.map(id => SCRIPT[id].title).join(" → ") + '</div>' +
+        '<p>' + esc(s.desc) + '</p><div class="chips">' + s.tags.map(x => '<span class="chip">' + esc(x) + '</span>').join("") + '</div>' +
+        '<div class="lab-actions"><button type="button" class="btn btn-primary" data-start-session="' + s.id + '">▶ Starten</button></div></div>').join("");
+  }
+
+  function paneText(){
+    return '<p class="lab-note">Zum Vorlesen, Anzeigen oder als Live-Prompter. Jedes Skript lässt sich auch einzeln als Session mit Visual starten.</p>' +
+      SCRIPTS.map(s => {
+        const mins = Math.max(1, Math.round(estTotal(s.segs.map(x => ({ t:x[0], pause:x[1] })), S.rate) / 60));
+        return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">' + s.icon + '</span><h2>' + esc(s.title) + '</h2></div>' +
+          '<div class="lab-meta">' + esc(s.meta) + ' · ca. <span data-tmin="' + s.id + '">' + mins + '</span> Min</div>' +
+          '<div class="lab-actions">' +
+          '<button type="button" class="btn" data-read="' + s.id + '">Lesen</button>' +
+          '<button type="button" class="btn" data-prompt="' + s.id + '">Prompter</button>' +
+          '<button type="button" class="btn" data-one="' + s.id + '">Als Session</button>' +
+          '<button type="button" class="btn" data-copy="' + s.id + '">Kopieren</button></div>' +
+          '<div class="lab-read" id="read-' + s.id + '">' + s.segs.map(x => '<p>' + esc(x[0]) + '</p><p class="rp">· · · Pause ' + x[1] + ' s</p>').join("") + '</div></div>';
+      }).join("");
+  }
+
+  function paneAudio(){
+    const L = S.lab;
+    return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🎚️</span><h2>Audio-Labor</h2></div>' +
+      '<p>Eigener Klangverlauf, läuft im Hintergrund ohne Vollbild. Der Beat ist ein Reiz-Muster und keine Messung deiner Hirnaktivität. Messbar wird es erst mit EEG oder HRV-Gerät.</p>' +
+      '<div class="lab-set" style="margin-top:14px">' +
+      '<label class="field"><b>Beat-Art</b><select id="aMode"><option value="binaural">Binaural (Kopfhörer)</option><option value="iso">Ton-Puls (ohne Kopfhörer)</option></select></label>' +
+      '<label class="field"><b>Trägerton <span id="aCarV">' + L.carrier + '</span> Hz</b><input type="range" id="aCar" min="100" max="300" step="5" value="' + L.carrier + '"></label>' +
+      '<label class="field"><b>Start-Beat <span id="aB0V">' + L.b0 + '</span> Hz</b><input type="range" id="aB0" min="1" max="30" step="0.5" value="' + L.b0 + '"></label>' +
+      '<label class="field"><b>Ziel-Beat <span id="aB1V">' + L.b1 + '</span> Hz</b><input type="range" id="aB1" min="1" max="30" step="0.5" value="' + L.b1 + '"></label>' +
+      '<label class="field"><b>Dauer</b><select id="aMin">' + [["0","unbegrenzt (Start-Beat)"],["5","5 Min"],["10","10 Min"],["15","15 Min"],["20","20 Min"],["30","30 Min"]].map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join("") + '</select></label>' +
+      '<label class="field"><b>Rauschen</b><select id="aNoise"><option value="none">kein</option><option value="pink">Rosa</option><option value="brown">Braun</option></select></label>' +
+      '<label class="field"><b>Rauschpegel</b><input type="range" id="aLevel" min="0" max="0.5" step="0.01" value="' + L.level + '"></label>' +
+      '<label class="field"><b>Lautstärke</b><input type="range" id="aVol" min="0" max="1" step="0.01" value="' + L.vol + '"></label>' +
+      '<label class="field"><b>Eigene Audiodatei (optional, bleibt lokal)</b><input type="file" id="aFile" accept="audio/*"></label>' +
+      '</div>' +
+      '<div class="chips" style="margin-top:14px" id="aPresets">' +
+      [["Beta 18 · fokussiert",18,18,0],["Alpha 10 · ruhig wach",10,10,0],["Theta 6 · tief",6,6,0],["Beta → Alpha · 10 Min",15,10,10],["Alpha → Theta · 15 Min",11,6,15]]
+        .map(p => '<button type="button" class="chip" style="cursor:pointer;min-height:36px" data-preset="' + p.slice(1).join(",") + '">' + p[0] + '</button>').join("") + '</div>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-primary" id="aStart">▶ Starten</button><button type="button" class="btn" id="aStop" disabled>■ Stoppen</button></div>' +
+      '<div class="lab-status" id="aStatus" style="margin-top:12px" aria-live="polite">Bereit. Aktueller Bereich: ' + band(L.b0) + '</div></div>';
+  }
+
+  function paneVisual(){
+    return '<p class="lab-note">Reine Visuals zum Fixieren oder als Begleitung bei Videocalls (Bildschirm teilen). Im Player lassen sich Visual, Tempo und Klang live ändern. Alle Muster blitzen nicht.</p><div class="vis-grid">' +
+      VISUALS.map(v =>
+        '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">' + v.icon + '</span><h2>' + v.title + '</h2></div>' +
+        '<canvas class="vis-prev" width="480" height="270" data-prev="' + v.id + '" role="img" aria-label="Vorschau: ' + esc(v.title) + '"></canvas>' +
+        '<p>' + esc(v.desc) + '</p>' +
+        '<div class="lab-actions"><button type="button" class="btn btn-primary" data-vis="' + v.id + '">▶ Vollbild</button></div></div>').join("") +
+      '</div><div class="lab-card"><div class="lab-set">' +
+      '<label class="check"><input type="checkbox" id="vSound"> Mit Klangbett (Einstellungen aus dem Audio-Labor)</label>' +
+      '<label class="field"><b>Atem-Takt (Atemkreis)</b><select id="vBreath"><option value="4,6">4 s ein · 6 s aus</option><option value="4,4">4 s ein · 4 s aus</option><option value="5,5">5 s ein · 5 s aus</option><option value="4,8">4 s ein · 8 s aus</option></select></label>' +
+      '<label class="field"><b>Zeitlimit</b><select id="vLimit"><option value="0">offen</option><option value="300">5 Min</option><option value="600">10 Min</option><option value="900">15 Min</option><option value="1200">20 Min</option></select></label>' +
+      '</div></div>';
+  }
+
+  function build(){
+    root = $("#lab");
+    root.innerHTML = tabs() +
+      '<div class="lab-pane" id="pane-sessions" role="tabpanel" aria-labelledby="tab-sessions">' + paneSessions() + '</div>' +
+      '<div class="lab-pane" id="pane-text" role="tabpanel" aria-labelledby="tab-text" hidden>' + paneText() + '</div>' +
+      '<div class="lab-pane" id="pane-audio" role="tabpanel" aria-labelledby="tab-audio" hidden>' + paneAudio() + '</div>' +
+      '<div class="lab-pane" id="pane-visual" role="tabpanel" aria-labelledby="tab-visual" hidden>' + paneVisual() + '</div>';
+    built = true;
+    wire();
+    drawPreviews();
+    const last = store.get("pho_lab_tab", "sessions");
+    selectTab(["sessions","text","audio","visual"].includes(last) ? last : "sessions");
+  }
+
+  function selectTab(id){
+    root.querySelectorAll(".lab-tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id ? "true" : "false"));
+    root.querySelectorAll(".lab-pane").forEach(p => { p.hidden = p.id !== "pane-" + id; });
+    store.set("pho_lab_tab", id);
+    if (id === "visual") drawPreviews();
+  }
+
+  function drawPreviews(){
+    root.querySelectorAll("canvas[data-prev]").forEach(c => {
+      const g = c.getContext("2d"), id = c.dataset.prev;
+      Visuals[id](g, c.width, c.height, id === "breath" ? 4.2 : 3, { speed: 1, breathIn: 4, breathOut: 6 });
+    });
+  }
+
+  function startSession(sess){
+    Player.start({ title: sess.title, segs: buildSegs(sess), visual: sess.visual, beat: sess.beat, noise: sess.noise, level: sess.level, sleep: !!sess.sleep, dim: !!sess.dim });
+  }
+  function startScript(id){
+    const sc = SCRIPT[id], withEnd = id !== "rueck" && id !== "schlaf";
+    const scripts = withEnd ? [id, "rueck"] : [id];
+    startSession({ title: sc.title, scripts, visual: id === "atem" ? "breath" : id === "schlaf" ? "rings" : "point", beat: id === "schlaf" ? [[0,8],[1,4]] : [[0,12],[0.7,8],[1,13]], noise: "pink", level: 0.14, sleep: id === "schlaf", dim: id === "schlaf" });
+  }
+  function copyText(id, btn){
+    const txt = SCRIPT[id].title + "\n\n" + SCRIPT[id].segs.map(s => s[0] + "\n[Pause " + s[1] + " s]").join("\n\n");
+    const done = () => { const o = btn.textContent; btn.textContent = "Kopiert ✓"; setTimeout(() => { btn.textContent = o; }, 1600); };
+    const fallback = () => {
+      const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ btn.textContent = "Nicht möglich"; }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  }
+
+  /* ----- Audio-Labor ----- */
+  function labReadCfg(){
+    const L = S.lab;
+    L.mode = $("#aMode").value; L.carrier = +$("#aCar").value; L.b0 = +$("#aB0").value; L.b1 = +$("#aB1").value;
+    L.mins = +$("#aMin").value; L.noise = $("#aNoise").value; L.level = +$("#aLevel").value; L.vol = +$("#aVol").value;
+    saveS();
+  }
+  function labStop(fade){
+    clearInterval(labTick); Engine.stop(fade == null ? 2 : fade);
+    $("#aStart").disabled = false; $("#aStop").disabled = true;
+    $("#aStatus").textContent = "Gestoppt.";
+  }
+  function labStart(){
+    if (!Engine.supported()){ $("#aStatus").textContent = "Dieser Browser unterstützt Web Audio nicht."; return; }
+    if (Player.isOpen()) Player.close();
+    labReadCfg();
+    const L = S.lab, file = $("#aFile").files && $("#aFile").files[0] || null;
+    const ramp = L.mins > 0 && L.b0 !== L.b1;
+    const ok = Engine.start({ mode: L.mode, carrier: L.carrier, beat: L.b0, noise: L.noise, level: L.level, vol: L.vol, fadeIn: 3, file });
+    if (!ok){ $("#aStatus").textContent = "Audio konnte nicht gestartet werden."; return; }
+    if (ramp) Engine.setBeat(L.b1, L.mins * 60);
+    $("#aStart").disabled = true; $("#aStop").disabled = false;
+    const t0 = Date.now(), lim = L.mins * 60;
+    clearInterval(labTick);
+    labTick = setInterval(() => {
+      const el = (Date.now() - t0) / 1000, b = Engine.currentBeat();
+      $("#aStatus").textContent = "Läuft " + fmt(el) + (lim ? " / " + fmt(lim) : "") + (b != null ? " · Beat " + b.toFixed(1) + " Hz · " + band(b) : " · nur Rauschen/Datei");
+      if (lim && el >= lim){ labStop(8); $("#aStatus").textContent = "Zeit abgelaufen, Klang blendet aus."; }
+    }, 500);
+  }
+
+  function wire(){
+    root.querySelectorAll(".lab-tab").forEach(b => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+    root.querySelector(".lab-tabs").addEventListener("keydown", e => {
+      const ids = ["sessions","text","audio","visual"], cur = ids.indexOf(store.get("pho_lab_tab", "sessions"));
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft"){
+        const n = ids[(cur + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length];
+        selectTab(n); $("#tab-" + n).focus();
+      }
+    });
+    // Sessions
+    $("#sVoice").addEventListener("change", e => { S.voice = e.target.checked; saveS(); });
+    $("#sVoiceName").addEventListener("change", e => { S.voiceName = e.target.value; saveS(); });
+    $("#sRate").addEventListener("input", e => { S.rate = +e.target.value; $("#sRateV").textContent = S.rate.toFixed(2); saveS(); });
+    $("#sRate").addEventListener("change", refreshTimes);
+    $("#sCaps").addEventListener("change", e => { S.caps = e.target.checked; saveS(); });
+    $("#sBeat").value = S.beat;
+    $("#sBeat").addEventListener("change", e => { S.beat = e.target.value; saveS(); });
+    root.querySelectorAll("[data-start-session]").forEach(b => b.addEventListener("click", () => startSession(SESSION[b.dataset.startSession])));
+    try{ speechSynthesis.addEventListener("voiceschanged", () => {
+      const sel = $("#sVoiceName"); if (!sel) return; const v = Voice.voices();
+      if (v.length) sel.innerHTML = v.map(x => '<option value="' + esc(x.name) + '"' + (x.name === S.voiceName ? " selected" : "") + '>' + esc(x.name) + '</option>').join("");
+    }); }catch(e){}
+    // Text
+    root.querySelectorAll("[data-read]").forEach(b => b.addEventListener("click", () => {
+      const box = $("#read-" + b.dataset.read); box.classList.toggle("open");
+      b.textContent = box.classList.contains("open") ? "Ausblenden" : "Lesen";
+    }));
+    root.querySelectorAll("[data-prompt]").forEach(b => b.addEventListener("click", () => Prompter.start(SCRIPT[b.dataset.prompt])));
+    root.querySelectorAll("[data-one]").forEach(b => b.addEventListener("click", () => startScript(b.dataset.one)));
+    root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, b)));
+    // Audio-Labor
+    $("#aMode").value = S.lab.mode; $("#aMin").value = String(S.lab.mins); $("#aNoise").value = S.lab.noise;
+    const bind = (id, vid) => $("#" + id).addEventListener("input", e => {
+      if (vid) $("#" + vid).textContent = e.target.value;
+      labReadCfg();
+      if (id === "aVol") Engine.setVolume(S.lab.vol);
+      if (id === "aLevel") Engine.setNoiseLevel(S.lab.level);
+      if (id === "aB0" || id === "aB1") $("#aStatus").textContent = "Bereich Start: " + band(S.lab.b0) + " · Ziel: " + band(S.lab.b1);
+    });
+    bind("aCar", "aCarV"); bind("aB0", "aB0V"); bind("aB1", "aB1V"); bind("aLevel"); bind("aVol");
+    ["aMode","aMin","aNoise"].forEach(id => $("#" + id).addEventListener("change", labReadCfg));
+    $("#aStart").addEventListener("click", labStart);
+    $("#aStop").addEventListener("click", () => labStop(2));
+    root.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+      const [b0, b1, m] = b.dataset.preset.split(",").map(Number);
+      $("#aB0").value = b0; $("#aB1").value = b1; $("#aMin").value = String(m);
+      $("#aB0V").textContent = b0; $("#aB1V").textContent = b1;
+      labReadCfg();
+      $("#aStatus").textContent = "Voreinstellung gesetzt: " + band(b0) + (b0 !== b1 ? " → " + band(b1) : "");
+    }));
+    // Visuals
+    root.querySelectorAll("[data-vis]").forEach(b => b.addEventListener("click", () => {
+      const v = VISUALS.find(x => x.id === b.dataset.vis), br = $("#vBreath").value.split(",").map(Number), lim = +$("#vLimit").value;
+      const withSound = $("#vSound").checked, L = S.lab;
+      Player.start({ title: v.title, free: true, visual: v.id, limit: lim, breathIn: br[0], breathOut: br[1], silent: !withSound,
+        engine: { mode: L.mode, carrier: L.carrier, beat: L.b0, noise: L.noise, level: L.level, vol: L.vol, fadeIn: 3 },
+        afterStart: () => { if (L.mins > 0 && L.b0 !== L.b1) Engine.setBeat(L.b1, L.mins * 60); } });
+    }));
+  }
+  function refreshTimes(){
+    root.querySelectorAll("[data-smin]").forEach(n => { n.textContent = sessionMinutes(SESSION[n.dataset.smin]); });
+    root.querySelectorAll("[data-tmin]").forEach(n => { const sc = SCRIPT[n.dataset.tmin]; n.textContent = Math.max(1, Math.round(estTotal(sc.segs.map(x => ({ t:x[0], pause:x[1] })), S.rate) / 60)); });
+  }
+
+  function show(on){
+    root = $("#lab");
+    if (!root) return;
+    root.hidden = !on;
+    if (on && !built) build();
+    if (!on){ if (Player.isOpen()) Player.close(); if (Prompter.isOpen()) Prompter.close(); if (Engine.isRunning()) labStopSafe(); }
+  }
+  function labStopSafe(){ try{ clearInterval(labTick); Engine.stop(1); }catch(e){} }
+  return { show };
+})();
+
+window.PHOLab = { show: Lab.show };
+if (document.body.dataset.mode === "sessions") Lab.show(true);
+})();
+
 </script>
 </body>
 </html>

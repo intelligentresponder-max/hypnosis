@@ -12,9 +12,10 @@ Eine einzelne, self-contained `index.html`:
 - Fortschrittsbalken oben (sticky), Reset-Button für neue Klienten-Sitzung
 - Fortschritt liegt ausschließlich in `localStorage` des Browsers — keine Server-Speicherung, kein Tracking
 
-## Zwei Modi
+## Drei Modi
 - **Fernsitzung · 7 Phasen** (Standard)
 - **Impromptu · 6 Stufen:** Vorgespräch → Set-Up (Magnetische Finger, Buch & Ballon, Steifer Arm, Klebende Hände) → Schnell-Einleitung → Vertiefung → Suggestion → Sicheres Aufwachen. Mit Gesamtablauf-Übersicht, Sprech-Scripten und eigener Sicherheitsleiste (Zustimmung, Ausschlusskriterien, Aufwachen ist Pflicht).
+- **Sessions · Audio · Visual · Text** (neu, 10.12.2026): siehe unten.
 - Jeder Modus hat einen eigenen Fortschritt in `localStorage` (`pho_checklist_v1`, `pho_impromptu_v1`); der zuletzt gewählte Modus wird gemerkt (`pho_mode`).
 
 ## Design-System
@@ -28,6 +29,32 @@ Bewusst am Stil von [mindful7777](https://intelligentresponder-max.github.io/min
 
 - **Modus-Umschalter statt zweiter Seite:** Bleibt ein File (Mobile-Upload-Workflow), kein doppelter CSS-Block. Nachteil: `index.html` wird größer, bei Bedarf später auslagern.
 - **Impromptu mit Sicherheitsleiste:** Ausschlusskriterien und Abfangen/Aufwachen sind Pflicht-Checks, da der Ablauf ohne lange Vorbereitung läuft.
+
+## Sessions-Modus (Audio · Visual · Text)
+Vier Bereiche, alles lokal im Browser, keine Audiodateien im Repo:
+- **Sessions:** 4 fertige Abläufe (Atem-Reset, Tiefe Ruhe, Anker-Kalibrierung, Einschlafen) im Vollbild-Player: Visual + live erzeugter Klang + Untertitel, optional mit Gerätestimme. Der Beat folgt einem Verlauf (z. B. Alpha → Theta → zurück zu Alpha), jede Session außer „Einschlafen“ endet mit Rückholung 1–5.
+- **Text-Induktionen:** 7 Skripte (Augenfixation, Körper-Scan, Atem-Anker 4:6, Fraktionierung, Anker-Kalibrierung, Rückholung, Einschlaf-Übergang) zum Lesen, als großer scrollender **Prompter** (Live-Vorlesen, Leertaste = Pause), zum Kopieren oder als Einzel-Session.
+- **Audio-Labor:** eigener Beat-Verlauf (Start → Ziel über 5–30 Min), Trägerton, Rosa/Braunes Rauschen, optional eigene Audiodatei (bleibt lokal), Voreinstellungen Beta/Alpha/Theta.
+- **Visuals:** Spirale, Ringe, Atemkreis (4:6 u. a.), Fixpunkt; Tempo und Klang live regelbar.
+- Technik: Web Audio API (Binaural = links Trägerton, rechts Trägerton + Beat; „Ton-Puls“ = weich pulsierender Ton, funktioniert ohne Kopfhörer), Canvas 2D, Sprachausgabe des Geräts. Einstellungen in `pho_lab_v1` (localStorage). Esc beendet jedes Vollbild.
+- Texte stehen als Daten (`SCRIPTS`, `SESSIONS`) im zweiten Script-Block der `index.html` und lassen sich dort ergänzen.
+
+### Alternativen geprüft (Sessions-Modus)
+- **Fertige MP3-Sessions ins Repo:** hätte echte Stimme, aber Binärdateien blähen das Repo auf, Beat-Verläufe wären fest, jede Textänderung erfordert neue Aufnahme. Verworfen. Eigene MP3 lässt sich im Audio-Labor trotzdem lokal abspielen.
+- **Cloud-Stimme (z. B. ElevenLabs) direkt in der Seite:** API-Schlüssel wären im Browser sichtbar, also ein Sicherheitsrisiko. Nur über einen eigenen Proxy (wie im Projekt trance-forge) vertretbar. Vorerst nicht umgesetzt, Gerätestimme als Standard.
+- **Video/GIF-Spirale:** schwer, nicht regelbar, Flimmer-Risiko schwer prüfbar. Canvas ist leicht, regelbar, und alle Muster-Wechsel liegen unter 0,3 pro Sekunde.
+- **Binaurale Beats als Wirkversprechen:** Studienlage uneinheitlich. Deshalb in der Oberfläche als Hilfsmittel für den Rahmen ausgewiesen, ohne medizinische Versprechen. „Messbar“ gilt nur mit EEG/HRV-Gerät. Die Anker-Session nutzt stattdessen einen echten Messwert (Skala 0–10 vorher/nachher).
+- **Eigene Dateien:** werden nur über `URL.createObjectURL` lokal abgespielt, nichts wird hochgeladen.
+
+### Sicherheit
+- Kein Blitzen oder Flackern, bei `prefers-reduced-motion` stark verlangsamt.
+- Warnleiste (Kopfhörer, Straßenverkehr, Epilepsie/Lichtempfindlichkeit, akute Krise); Wake-Lock hält den Bildschirm an, ohne Daten zu senden.
+- Keine Fremd-Skripte, keine externen Audio-/Bildquellen, nur die bestehenden Google Fonts.
+
+### Offen (Sessions-Modus)
+- Gerätestimme klingt je nach Gerät unterschiedlich (iOS/Android gut, Desktop teils roboterhaft). Echte Stimmaufnahmen wären der nächste Qualitätssprung (Proxy oder eigene Aufnahme als lokale Datei).
+- Englische Fassung der Skripte fehlt.
+- Kein Test auf einem echten iPhone/Android-Gerät mit Kopfhörern: bitte einmal anhören.
 
 ## Offene Punkte
 - GitHub Pages Branch/Root bestätigen bzw. aktivieren
