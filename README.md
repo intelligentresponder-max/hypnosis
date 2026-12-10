@@ -56,6 +56,17 @@ Vier Bereiche, alles lokal im Browser, keine Audiodateien im Repo:
 - Englische Fassung der Skripte fehlt.
 - Kein Test auf einem echten iPhone/Android-Gerät mit Kopfhörern: bitte einmal anhören.
 
+## Klient-Protokoll (Impromptu-Modus, neu 10.12.2026)
+Karte oben im Impromptu-Modus, mehrere Klienten, automatisch gespeichert (nur lokal, `pho_clients_v1`):
+- Alias statt Klarname, Datum, Ziel; Sicherheits-Checks (Zustimmung, Ausschlusskriterien, sicher sitzend)
+- **Ruhe vorher/nachher (0–10)** mit Differenz als Messwert
+- Reaktion auf die Set-Up-Tests, verwendete Induktion, beobachtete Phänomene (Lidschwere, Katalepsie, Namensamnesie, Anker, Unsichtbarkeit) nach der Analyse „Blitzhypnose & Phänomene“
+- **Warnung**, solange Phänomene notiert sind, aber nicht „alle Suggestionen aufgelöst“ bestätigt wurde
+- Trancetiefe je Stufe 0–10 als Kurve
+- Export: als Text kopieren oder als .txt speichern; Löschen mit Doppelklick-Bestätigung
+- Datenschutz: keine Server-Speicherung, keine Übertragung. Daten sind gesundheitsnah, deshalb Alias nutzen und nach der Sitzung löschen. Browser-Daten löschen entfernt auch die Klienten.
+- Alternative geprüft: Speicherung in Google Sheets/Cloud wäre bequemer über Geräte hinweg, verletzt aber die Datensparsamkeit (Auftragsverarbeitung, Einwilligung). Verworfen. Geräteübergreifend bleibt nur der Text-Export.
+
 ## Offene Punkte
 - GitHub Pages Branch/Root bestätigen bzw. aktivieren
 - Favicon aktuell inline als Daten-URI (Spirale wie mindful7777) — bei Bedarf eigene SVG-Datei

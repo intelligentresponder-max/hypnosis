@@ -11,5 +11,12 @@ Jeder einmal gemachte Fehler kommt hier rein, mit Ursache und Gegenmaßnahme.
 | 3 | Session „Reset 5“ dauert ca. 3,5 Min | Titel versprach eine Zeit, die nicht berechnet war | Umbenannt in „Atem-Reset“, Dauer wird aus dem Text berechnet | Dauer nie im Titel festschreiben |
 | 4 | Ton-Puls hörbar nur im linken Kanal (Messung) | Mono-Signal ohne festgelegte Stereo-Auflösung | Master-Ausgang explizit auf 2 Kanäle (speakers) | Audio nicht nur „läuft“ prüfen, sondern Pegel pro Kanal messen (Analyser im Playwright-Test) |
 
+## 2026-12-10 · Klient-Protokoll
+
+| # | Fehler | Ursache | Fix | Gegenmaßnahme |
+|---|--------|---------|-----|---------------|
+| 5 | Beim Klientenwechsel überschrieb der Alias des alten Klienten den des neuen | Der Browser feuert beim Entfernen eines fokussierten Feldes noch ein `change`-Ereignis, zu dem Zeitpunkt war schon der neue Klient aktiv | Formular merkt sich seine Klienten-ID (`data-rid`, erst nach dem Neuaufbau gesetzt), offene Eingabe wird vor Wechsel/Neu/Löschen per `blur()` gesichert | Bei Formularen mit Datensatzwechsel immer Datensatz-ID am Formular führen, nie „aktuellen Datensatz“ global lesen. Test: Feld tippen, ohne Verlassen Klient wechseln, Speicher prüfen |
+| 6 | Stufennamen unter der Kurve abgeschnitten | Feste Kürzung auf 9 Zeichen | Eigene Kurzbezeichnungen | Chart-Beschriftungen immer per Screenshot mobil prüfen |
+
 ## Alternativen geprüft
 Siehe README, Abschnitt „Alternativen geprüft (Sessions-Modus)“.

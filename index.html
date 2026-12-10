@@ -279,6 +279,10 @@ body[data-mode="sessions"] .bar{justify-content:space-between}
 .pr-ctrl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(247,244,238,.8)}
 .pr-ctrl input[type=range]{accent-color:#D4A574;width:120px}
 @media (max-width:520px){.pl-ctrl input[type=range]{width:78px}.pl-time{margin-left:0;width:100%}}
+#client{display:none;margin-bottom:18px}
+body[data-mode="impromptu"] #client{display:block}
+#client h3{font-family:var(--sans);color:var(--ink)}
+#client .field input[type=text],#client .field input[type=date],#client textarea{width:100%}
 </style>
 </head>
 <body>
@@ -318,6 +322,7 @@ body[data-mode="sessions"] .bar{justify-content:space-between}
 </header>
 
 <main class="container">
+  <section id="client" aria-label="Klient-Protokoll"></section>
   <div class="phases" id="phases"></div>
   <section id="lab" hidden aria-label="Sessions: Audio, Visual und Text-Induktionen"></section>
 </main>
@@ -1686,6 +1691,203 @@ const Lab = (() => {
 
 window.PHOLab = { show: Lab.show };
 if (document.body.dataset.mode === "sessions") Lab.show(true);
+})();
+
+</script>
+<script>
+/* ============================================================
+   KLIENTEN-PROTOKOLL (nur Impromptu-Modus)
+   Alles lokal in diesem Browser (localStorage "pho_clients_v1").
+   Datensparsam: Alias statt Klarname, kein Server, kein Export
+   ohne Klick. Löschen jederzeit möglich.
+   ============================================================ */
+(function(){
+"use strict";
+const KEY = "pho_clients_v1";
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STAGES = ["Vorgespräch", "Set-Up", "Induktion", "Vertiefung", "Suggestion", "Wake-Up"];
+const SHORT = ["Gespräch", "Set-Up", "Induktion", "Vertief.", "Sugg.", "Wake"];
+const TESTS = [["magnet", "Magnetische Finger / Hände"], ["buch", "Buch und Ballon"], ["arm", "Steifer Arm"], ["haende", "Klebende Hände"]];
+const INDUCTIONS = ["", "Handdrop", "Handshake-Interrupt", "Acht-Wörter-Methode", "Dave Elman", "Augenfixation + Pacing", "Andere (Notizen)"];
+const PHEN = [["lid", "Augenlid-Schwere"], ["kata", "Armkatalepsie"], ["amn", "Namensamnesie"], ["anker", "Somatischer Anker (z. B. Schultertipp)"], ["vis", "Visuelle Veränderung / Unsichtbarkeit"]];
+const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
+function load(){
+  try{ const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.list) return v; }catch(e){}
+  return { v: 1, current: null, list: {} };
+}
+let DB = load();
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); return true; }catch(e){ return false; } }
+function blank(){
+  const id = "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  return { id, alias: "", date: todayISO(), goal: "", consent: false, excl: false, seat: false, pre: null, post: null,
+           tests: { magnet: "", buch: "", arm: "", haende: "" }, induction: "", phen: { lid: false, kata: false, amn: false, anker: false, vis: false },
+           resolved: false, depth: [null, null, null, null, null, null], notes: "", updated: Date.now() };
+}
+function cur(){ return DB.current && DB.list[DB.current] ? DB.list[DB.current] : null; }
+function ensure(){ let c = cur(); if (!c){ c = blank(); DB.list[c.id] = c; DB.current = c.id; persist(); } return c; }
+
+function getPath(o, p){ return p.split(".").reduce((a, k) => (a == null ? a : a[k]), o); }
+function setPath(o, p, v){ const ks = p.split("."); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+
+function chart(depth){
+  const W = 360, H = 150, L = 28, R = 10, T = 14, B = 34, iw = W - L - R, ih = H - T - B;
+  const pts = depth.map((d, i) => d == null ? null : [L + iw * i / 5, T + ih * (1 - d / 10), d]);
+  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Trancetiefen-Verlauf: ' +
+    depth.map((d, i) => STAGES[i] + " " + (d == null ? "nicht erfasst" : d)).join(", ") + '" style="display:block;max-width:560px">';
+  for (let g = 0; g <= 10; g += 5){
+    const y = T + ih * (1 - g / 10);
+    svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#d9d3c6" stroke-width="1" stroke-dasharray="3 3"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="10" text-anchor="end" fill="#5b6478">' + g + '</text>';
+  }
+  const seg = pts.filter(Boolean);
+  if (seg.length > 1){
+    svg += '<polyline points="' + seg.map(p => p[0] + "," + p[1]).join(" ") + '" fill="none" stroke="#b9854f" stroke-width="2.5" stroke-linejoin="round"/>';
+  }
+  pts.forEach((p, i) => {
+    const x = L + iw * i / 5;
+    svg += '<text x="' + x + '" y="' + (H - 18) + '" font-size="10" text-anchor="middle" fill="#1B2845" font-weight="700">' + (i + 1) + '</text><text x="' + x + '" y="' + (H - 6) + '" font-size="8" text-anchor="middle" fill="#5b6478">' + esc(SHORT[i]) + '</text>';
+    if (p) svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#1B2845" stroke="#D4A574" stroke-width="2"/><text x="' + p[0] + '" y="' + (p[1] - 9) + '" font-size="10" text-anchor="middle" fill="#1B2845" font-weight="700">' + p[2] + '</text>';
+  });
+  return svg + "</svg>";
+}
+
+function sel(path, opts, val, label){
+  return '<label class="field"><b>' + label + '</b><select data-f="' + path + '">' + opts.map(o => { const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : (o || "–"); return '<option value="' + esc(v) + '"' + (String(val) === String(v) ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") + '</select></label>';
+}
+const scale = () => [["", "–"]].concat(Array.from({ length: 11 }, (_, i) => [String(i), String(i)]));
+const chk = (path, label, on) => '<label class="check"><input type="checkbox" data-f="' + path + '"' + (on ? " checked" : "") + '> ' + label + '</label>';
+
+function warnText(c){
+  const any = Object.values(c.phen).some(Boolean);
+  if (any && !c.resolved) return "Phänomene wurden notiert, aber noch nicht als aufgelöst bestätigt. Vor dem Aufwachen alle Suggestionen ausdrücklich zurücknehmen (Amnesie, Unsichtbarkeit, Anker) und hier bestätigen.";
+  return "";
+}
+function delta(c){
+  if (c.pre == null || c.post == null) return "Ruhe-Skala: 0 = sehr angespannt, 10 = sehr ruhig. Vorher und nachher eintragen, die Differenz ist dein Messwert.";
+  const d = c.post - c.pre;
+  return "Ruhe " + c.pre + " → " + c.post + " (" + (d > 0 ? "+" : "") + d + ")";
+}
+
+function view(){
+  const root = $("#client"); if (!root) return;
+  const c = cur() || { alias: "", date: todayISO(), goal: "", consent: false, excl: false, seat: false, pre: null, post: null, tests: {}, induction: "", phen: {}, resolved: false, depth: [null, null, null, null, null, null], notes: "" };
+  const ids = Object.keys(DB.list).sort((a, b) => DB.list[b].updated - DB.list[a].updated);
+  root.innerHTML =
+    '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">👤</span><h2>Klient · Protokoll</h2></div>' +
+    '<p class="lab-note" style="margin-top:10px">Nur lokal auf diesem Gerät gespeichert. Trag einen Alias oder Initialen ein, keinen Klarnamen. Nach der Sitzung löschen, wenn du die Daten nicht mehr brauchst.</p>' +
+    '<div class="lab-actions"><label class="field" style="flex:1 1 220px"><b>Gespeicherte Klienten</b><select id="clPick">' +
+      (ids.length ? ids.map(id => '<option value="' + id + '"' + (id === DB.current ? " selected" : "") + '>' + esc(DB.list[id].alias || "ohne Alias") + " · " + esc(DB.list[id].date) + '</option>').join("") : '<option value="">noch keiner angelegt</option>') +
+    '</select></label><button type="button" class="btn btn-primary" id="clNew">+ Neuer Klient</button></div>' +
+    '<div class="lab-set" style="margin-top:14px">' +
+      '<label class="field"><b>Alias / Initialen</b><input type="text" data-f="alias" value="' + esc(c.alias) + '" maxlength="40" placeholder="z. B. K-01" style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></label>' +
+      '<label class="field"><b>Datum</b><input type="date" data-f="date" value="' + esc(c.date) + '" style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></label>' +
+      '<label class="field" style="grid-column:1/-1"><b>Ziel / Anlass</b><input type="text" data-f="goal" value="' + esc(c.goal) + '" maxlength="140" placeholder="z. B. Ruhe vor einem Termin" style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></label>' +
+    '</div>' +
+    '<h3 style="margin:18px 0 4px;font-size:.95rem">Sicherheit vor dem Start</h3>' +
+    chk("consent", "Ausdrückliche Zustimmung eingeholt", c.consent) + chk("excl", "Ausschlusskriterien abgefragt (Epilepsie, Krise, Substanzen, gleich Auto fahren)", c.excl) + chk("seat", "Sitzt sicher, Kopf und Schultern gestützt", c.seat) +
+    '<h3 style="margin:18px 0 4px;font-size:.95rem">Messwert</h3><div class="lab-set" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+      sel("pre", scale(), c.pre == null ? "" : c.pre, "Ruhe vorher (0–10)") + sel("post", scale(), c.post == null ? "" : c.post, "Ruhe nachher (0–10)") +
+    '</div><div class="lab-status" id="clDelta" style="margin-top:10px" aria-live="polite">' + esc(delta(c)) + '</div>' +
+    '<h3 style="margin:18px 0 4px;font-size:.95rem">Reaktion im Set-Up</h3><div class="lab-set" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+      TESTS.map(t => sel("tests." + t[0], [["", "–"], ["keine", "keine"], ["leicht", "leicht"], ["deutlich", "deutlich"]], (c.tests || {})[t[0]] || "", t[1])).join("") +
+    '</div>' +
+    '<h3 style="margin:18px 0 4px;font-size:.95rem">Induktion</h3><div class="lab-set">' + sel("induction", INDUCTIONS, c.induction, "Verwendete Methode") + '</div>' +
+    '<h3 style="margin:18px 0 4px;font-size:.95rem">Beobachtete Phänomene</h3>' +
+      PHEN.map(p => chk("phen." + p[0], p[1], (c.phen || {})[p[0]])).join("") +
+    chk("resolved", "<b>Alle Suggestionen vor dem Aufwachen ausdrücklich aufgelöst</b>", c.resolved) +
+    '<div class="lab-note" id="clWarn" role="alert" style="border-color:#b3261e;color:#b3261e;margin-top:8px' + (warnText(c) ? "" : ";display:none") + '">' + esc(warnText(c)) + '</div>' +
+    '<h3 style="margin:18px 0 4px;font-size:.95rem">Trancetiefe je Stufe (Schätzung 0–10)</h3><div class="lab-set" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+      STAGES.map((s, i) => sel("depth." + i, scale(), c.depth[i] == null ? "" : c.depth[i], (i + 1) + " · " + s)).join("") +
+    '</div><div id="clChart" style="margin-top:12px">' + chart(c.depth.map(v => v == null ? null : +v)) + '</div>' +
+    '<label class="field" style="margin-top:16px"><b>Notizen (Beobachtungen, O-Töne, was gut lief)</b><textarea data-f="notes" rows="4" maxlength="2000" style="font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical">' + esc(c.notes) + '</textarea></label>' +
+    '<div class="lab-actions"><button type="button" class="btn" id="clCopy">Als Text kopieren</button><button type="button" class="btn" id="clSave">Als Datei speichern</button><button type="button" class="btn btn-danger" id="clDel">Klient löschen</button></div>' +
+    '<div class="lab-meta" id="clStamp" aria-live="polite">' + (cur() ? "Wird automatisch gespeichert." : "Beim ersten Eintrag wird der Klient angelegt.") + '</div></div>';
+  root.dataset.rid = cur() ? cur().id : "";   // erst NACH dem Neuaufbau: späte change-Ereignisse der alten Felder gehen so an den alten Klienten
+}
+function flush(){ const a = document.activeElement, r = $("#client"); if (a && r && r.contains(a) && a.blur) a.blur(); }
+
+function asText(c){
+  const L = [];
+  L.push("Klient-Protokoll · Impromptu", "Alias: " + (c.alias || "–"), "Datum: " + c.date, "Ziel: " + (c.goal || "–"), "");
+  L.push("Zustimmung: " + (c.consent ? "ja" : "nein") + " · Ausschlusskriterien geprüft: " + (c.excl ? "ja" : "nein") + " · Sicher sitzend: " + (c.seat ? "ja" : "nein"));
+  L.push(delta(c).startsWith("Ruhe-Skala") ? "Ruhe-Skala: nicht vollständig erfasst" : delta(c));
+  L.push("", "Set-Up-Reaktionen:"); TESTS.forEach(t => L.push("- " + t[1] + ": " + (c.tests[t[0]] || "–")));
+  L.push("", "Induktion: " + (c.induction || "–"));
+  L.push("Phänomene: " + (PHEN.filter(p => c.phen[p[0]]).map(p => p[1]).join(", ") || "keine notiert") + " · alle aufgelöst: " + (c.resolved ? "ja" : "nein"));
+  L.push("", "Trancetiefe (0–10):"); STAGES.forEach((s, i) => L.push((i + 1) + ". " + s + ": " + (c.depth[i] == null ? "–" : c.depth[i])));
+  L.push("", "Notizen:", c.notes || "–");
+  return L.join("\n");
+}
+
+function refreshPick(){
+  const p = $("#clPick"); if (!p) return;
+  const ids = Object.keys(DB.list).sort((a, b) => DB.list[b].updated - DB.list[a].updated);
+  p.innerHTML = ids.map(id => '<option value="' + id + '"' + (id === DB.current ? " selected" : "") + '>' + esc(DB.list[id].alias || "ohne Alias") + " · " + esc(DB.list[id].date) + '</option>').join("");
+}
+function stamp(msg){ const e = $("#clStamp"); if (e) e.textContent = msg; }
+let delArm = 0, delTimer = 0, saveTimer = 0;
+
+function wire(){
+  const root = $("#client");
+  root.addEventListener("input", e => onField(e, false));
+  root.addEventListener("change", e => onField(e, true));
+  root.addEventListener("click", e => {
+    const id = e.target.id;
+    if (id === "clNew" || id === "clDel" || id === "clCopy" || id === "clSave") flush();
+    if (id === "clNew"){ const c = blank(); DB.list[c.id] = c; DB.current = c.id; persist(); view(); const a = $('[data-f="alias"]'); if (a) a.focus(); }
+    else if (id === "clCopy"){
+      const c = cur(); if (!c) return stamp("Noch kein Klient angelegt.");
+      const done = () => stamp("Text kopiert ✓");
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(asText(c)).then(done, () => stamp("Kopieren nicht möglich, nutze „Als Datei speichern“."));
+      else stamp("Kopieren nicht möglich, nutze „Als Datei speichern“.");
+    }
+    else if (id === "clSave"){
+      const c = cur(); if (!c) return stamp("Noch kein Klient angelegt.");
+      const a = document.createElement("a"), url = URL.createObjectURL(new Blob([asText(c)], { type: "text/plain;charset=utf-8" }));
+      a.href = url; a.download = "klient-" + ((c.alias || "ohne-alias").replace(/[^\w-]+/g, "_")) + "-" + c.date + ".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 2000);
+      stamp("Datei gespeichert ✓");
+    }
+    else if (id === "clDel"){
+      if (!cur()) return stamp("Kein Klient ausgewählt.");
+      if (!delArm){ delArm = 1; e.target.textContent = "Wirklich löschen? Nochmal klicken"; clearTimeout(delTimer); delTimer = setTimeout(() => { delArm = 0; const b = $("#clDel"); if (b) b.textContent = "Klient löschen"; }, 4000); return; }
+      delete DB.list[DB.current];
+      const rest = Object.keys(DB.list).sort((a, b) => DB.list[b].updated - DB.list[a].updated);
+      DB.current = rest[0] || null; delArm = 0; persist(); view(); stamp("Klient gelöscht.");
+    }
+  });
+  root.addEventListener("change", e => { if (e.target.id === "clPick"){ DB.current = e.target.value || null; persist(); view(); } });
+  root.addEventListener("focusin", e => { /* Klientenwechsel: offene Eingabe zuerst sichern */ if (e.target.id === "clPick") flush(); });
+}
+
+function onField(e, isChange){
+  const t = e.target, f = t.getAttribute && t.getAttribute("data-f");
+  if (!f) return;
+  const root = $("#client");
+  let c = root.dataset.rid && DB.list[root.dataset.rid] ? DB.list[root.dataset.rid] : null;
+  const hadCur = !!c;
+  if (!c){ c = ensure(); root.dataset.rid = c.id; }
+  let v;
+  if (t.type === "checkbox") v = t.checked;
+  else if (f === "pre" || f === "post" || f.indexOf("depth.") === 0) v = t.value === "" ? null : +t.value;
+  else v = t.value;
+  setPath(c, f, v);
+  c.updated = Date.now();
+  const ok = persist();
+  stamp(ok ? "Gespeichert ✓ " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "Speichern nicht möglich (Browser blockiert localStorage). Nutze „Als Datei speichern“.");
+  const w = $("#clWarn"), wt = warnText(c); if (w){ w.textContent = wt; w.style.display = wt ? "" : "none"; }
+  const d = $("#clDelta"); if (d) d.textContent = delta(c);
+  const ch = $("#clChart"); if (ch) ch.innerHTML = chart(c.depth.map(x => x == null ? null : +x));
+  // Auswahlliste aktuell halten, ohne den Fokus zu verlieren
+  if (f === "alias" || f === "date" || !hadCur) refreshPick();
+}
+
+function init(){
+  if (!$("#client")) return;
+  view(); wire();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 
 </script>
