@@ -279,6 +279,14 @@ body[data-mode="sessions"] .bar{justify-content:space-between}
 .pr-ctrl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(247,244,238,.8)}
 .pr-ctrl input[type=range]{accent-color:#D4A574;width:120px}
 @media (max-width:520px){.pl-ctrl input[type=range]{width:78px}.pl-time{margin-left:0;width:100%}}
+body.simple .modes,body.simple .flow,body.simple .hero .sub,body.simple .hero .tagline,body.simple .toolbar,body.simple .safety-banner,body.simple #lab .lab-tabs,body.simple #barProgressWrap,body.simple #barPct{display:none!important}
+body.simple #lab .lab-pane:not(#pane-start){display:none!important}
+.ls-steps{display:flex;gap:6px;list-style:none;margin:0 0 14px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow-x:auto}
+.ls-steps button{flex:1 0 auto;font:inherit;font-weight:700;font-size:.82rem;border:0;background:transparent;color:var(--ink-soft);padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:44px}
+.ls-steps button[aria-current="step"]{background:var(--ink);color:var(--bg)}
+.ls-nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.ls-ex{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
+.ls-ex legend{font-weight:700;font-size:.86rem;padding:0 6px}
 .ls-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
 .ls-opt{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-size:.84rem;font-weight:700;color:var(--ink)}
 .ls-opt input{position:absolute;opacity:0;pointer-events:none}
@@ -323,6 +331,7 @@ body[data-mode="impromptu"] #client{display:block}
     <div class="bar-progress-fill" id="barProgressFill"></div>
   </div>
   <div class="bar-pct" id="barPct">0%</div>
+  <button type="button" class="btn" id="simpleToggle" style="padding:6px 12px;min-height:36px;font-size:.78rem;margin-left:auto">Alle Funktionen</button>
 </div>
 
 <header class="hero">
@@ -613,7 +622,9 @@ const MODES = {
 MODES.session.phases = SESSION_PHASES;
 
 let mode = "session";
-if (location.hash === "#start"){ try{ localStorage.setItem("pho_mode", "sessions"); localStorage.setItem("pho_lab_tab", JSON.stringify("start")); }catch(e){} }
+let SIMPLE = true; try{ SIMPLE = localStorage.getItem("pho_simple_v1") !== "0"; }catch(e){}
+if (SIMPLE || location.hash === "#start"){ try{ localStorage.setItem("pho_mode", "sessions"); localStorage.setItem("pho_lab_tab", JSON.stringify("start")); }catch(e){} }
+document.body.classList.toggle("simple", SIMPLE);
 try{ const m = localStorage.getItem("pho_mode"); if (m && MODES[m]) mode = m; }catch(e){}
 let STORAGE_KEY = MODES[mode].key;
 let PHASES = MODES[mode].phases;
@@ -779,6 +790,7 @@ function applyMode(newMode){
   const sub = document.getElementById("heroSub");
   if (!sub.dataset.orig) sub.dataset.orig = sub.textContent;
   sub.textContent = m.sub || sub.dataset.orig;
+  if (SIMPLE){ document.getElementById("heroEyebrow").textContent = "Eine Maske nach der anderen"; document.getElementById("heroTitle").textContent = "Live-Sitzung"; }
   document.body.dataset.mode = mode;
   if (window.PHOLab) window.PHOLab.show(mode === "sessions");
   document.getElementById("safetyText").innerHTML = m.safety;
@@ -796,6 +808,16 @@ function applyMode(newMode){
 document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => applyMode(b.dataset.mode)));
 
 applyMode(mode);
+(function(){
+  const st = document.getElementById("simpleToggle");
+  function sync(){ st.textContent = SIMPLE ? "Alle Funktionen" : "Einfache Ansicht"; document.body.classList.toggle("simple", SIMPLE); }
+  st.addEventListener("click", () => {
+    SIMPLE = !SIMPLE; try{ localStorage.setItem("pho_simple_v1", SIMPLE ? "1" : "0"); }catch(e){}
+    sync();
+    if (SIMPLE){ applyMode("sessions"); const b = document.getElementById("tab-start"); if (b) b.click(); } else applyMode(mode);
+  });
+  sync();
+})();
 </script>
 <script>
 /* ============================================================
@@ -1634,7 +1656,7 @@ document.addEventListener("keydown", e => {
    LIVE-START: Wortlaut des Klienten, Analyse, Utilisation
    ============================================================ */
 const LKEY = "pho_live_v1";
-const LIVE = Object.assign({ text:"", goal:"", place:"", anchor:"", sel:[], live:[], vis:"spiralslow", snd:"binaural", path:"std", prepOk:false }, store.get(LKEY, {}));
+const LIVE = Object.assign({ text:"", goal:"", place:"", anchor:"", sel:[], live:[], vis:"spiralslow", snd:"binaural", path:"std", prepOk:false, alias:"", anliegen:"", erf:"", excl:[], step:0 }, store.get(LKEY, {}));
 const saveLive = () => store.set(LKEY, LIVE);
 const STOP = new Set(("und oder aber denn dass das die der den dem des ein eine einen einem einer eines ich du er sie es wir ihr mich mir dich dir sich mein meine meinen meinem meiner dein nicht kein keine auch noch nur schon sehr mal so wie was wer wo wenn weil als bei mit von zu zum zur auf aus im in am an um für über unter nach vor hat habe haben hatte bin ist sind war waren wird werden kann können muss will würde wäre ganz immer wieder dann da hier jetzt etwas gerade also ja nein halt eigentlich irgendwie viel viele mehr manchmal dieses diese dieser einfach").split(" "));
 const CHAN = {
@@ -1653,6 +1675,59 @@ function analyse(txt){
   return { n: ws.length, top, ch };
 }
 const clean = (x, n) => String(x).replace(/[„“”"]/g, "").replace(/\s+/g, " ").trim().slice(0, n || 160);
+const EX = [
+  ["epilepsie", "Epilepsie oder Anfallsleiden", "hard"],
+  ["psychose", "Psychose oder Schizophrenie (aktuell oder früher)", "hard"],
+  ["krise", "Akute Krise oder Suizidgedanken", "hard"],
+  ["einfluss", "Unter Einfluss von Alkohol, Drogen oder stark sedierenden Medikamenten", "hard"],
+  ["minder", "Unter 18 Jahre", "hard"],
+  ["trauma", "Traumafolgestörung oder laufende Psychotherapie", "soft"],
+  ["herz", "Schwere Herz-Kreislauf-Erkrankung", "soft"],
+  ["unklar", "Angabe im Fragebogen unklar, bitte klären", "soft"]
+];
+const RANK = { kurz: 0, std: 1, tief: 2 };
+const ANL = {
+  ruhe:       ["Ruhe und Stress-Reset", { path:"std",  vis:"spiralslow", snd:"binaural" }],
+  schlaf:     ["Einschlafen",           { path:"std",  vis:"drift",      snd:"binaural" }],
+  fokus:      ["Fokus und Leistung",    { path:"kurz", vis:"pendel",     snd:"iso" }],
+  selbst:     ["Selbstvertrauen",       { path:"std",  vis:"point",      snd:"binaural" }],
+  gewohnheit: ["Gewohnheit ändern",     { path:"std",  vis:"spiralslow", snd:"binaural" }],
+  anderes:    ["Anderes Anliegen",      { path:"std",  vis:"spiralslow", snd:"binaural" }]
+};
+function lsScreen(){
+  const on = k => LIVE.excl.includes(k), hard = EX.filter(e => e[2] === "hard" && on(e[0])), soft = EX.filter(e => e[2] === "soft" && on(e[0]));
+  return { hard, soft, limit: hard.length ? null : (soft.length ? "kurz" : "tief") };
+}
+const ONB_TPL = "# Onboarding-Fragebogen. Zeilen mit # werden ignoriert. Nach dem Doppelpunkt ausfüllen.\n# Anliegen: Ruhe, Schlaf, Fokus, Selbstvertrauen, Gewohnheit oder Anderes\n# Erfahrung mit Hypnose: keine, etwas oder viel\n# Ausschluss: keine ODER Auswahl aus Epilepsie, Psychose, Krise, Einfluss, unter 18, Trauma, Herz\n# Alias bitte statt Klarname verwenden.\nAlias:\nAnliegen:\nZiel:\nOrt:\nAnkerwort:\nErfahrung:\nAusschluss:\nWortlaut:\n";
+function parseOnboarding(raw){
+  let t = String(raw).replace(/^﻿/, "").replace(/\r\n?/g, "\n"), f = {};
+  if (/^\s*\{/.test(t)){
+    const o = JSON.parse(t); Object.keys(o).forEach(k => { f[k.toLowerCase().replace(/[^a-zäöüß]/g, "")] = Array.isArray(o[k]) ? o[k].join(", ") : String(o[k]); });
+  } else {
+    let cur = null;
+    t.split("\n").forEach(line => {
+      if (/^\s*#/.test(line)) return;
+      const m = line.match(/^\s*([A-Za-zÄÖÜäöüß ]{2,30}?)\s*[:=]\s*(.*)$/);
+      if (m && !(cur === "wortlaut")){ cur = m[1].toLowerCase().replace(/[^a-zäöüß]/g, ""); f[cur] = m[2].trim(); }
+      else if (cur) f[cur] = (f[cur] + "\n" + line).trim();
+    });
+  }
+  const g = (...ks) => { for (const k of ks) if (f[k]) return f[k].trim(); return ""; };
+  const out = { alias: g("alias", "kuerzel", "name"), ziel: g("ziel"), ort: g("ort", "bild"), anker: g("ankerwort", "anker"), wortlaut: g("wortlaut", "vorgespraech", "vorgespräch") };
+  const an = g("anliegen", "thema").toLowerCase();
+  out.anliegen = !an ? "" : /schlaf|einschlaf/.test(an) ? "schlaf" : /fokus|leistung|konzentr/.test(an) ? "fokus" : /selbstvertrau|selbstbewusst|selbstwert/.test(an) ? "selbst" : /gewohn|rauch|nasch/.test(an) ? "gewohnheit" : /ruhe|stress|anspann|entspann/.test(an) ? "ruhe" : "anderes";
+  const er = g("erfahrung", "hypnoseerfahrung").toLowerCase();
+  out.erf = /viel|regelm|oft/.test(er) ? "viel" : /etwas|ein paar|wenig|einmal|mal/.test(er) ? "etwas" : /kein|nie|nein/.test(er) ? "keine" : "";
+  const ex = g("ausschluss", "ausschlusskriterien", "ausschlüsse").toLowerCase(), set = [];
+  if (!ex || /^(keine?|nein|-|nichts)\.?$/.test(ex.trim())) { out.exOk = !!ex; }
+  else {
+    const map = [["epilepsie", /epilep|anfall/], ["psychose", /psychos|schizo/], ["krise", /krise|suizid/], ["einfluss", /einfluss|alkohol|drogen|sediert/], ["minder", /unter 18|minderj|jünger|jung/], ["trauma", /trauma|psychotherap|therapie/], ["herz", /herz|kreislauf/]];
+    let rest = ex; map.forEach(([k, re]) => { if (re.test(ex)){ set.push(k); } });
+    if (!set.length) set.push("unklar");
+    out.exOk = true;
+  }
+  out.excl = set; return out;
+}
 function buildLive(){
   const util = [], goal = clean(LIVE.goal), place = clean(LIVE.place, 100), anchor = clean(LIVE.anchor, 40);
   const quotes = LIVE.sel.map(q => clean(q)).filter(Boolean).slice(0, 4);
@@ -1690,7 +1765,8 @@ const Lab = (() => {
   const TI = 'style="font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"';
   const START_VIS = ["pendel","spiralslow","spiralfast","drift","point","rings","breath","spiral"];
   function paneStart(){
-    return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🗣️</span><h2>Vorgespräch im Wortlaut</h2></div>' +
+    return stepNav() + '<section class="ls-step" data-step="0">' + onboardCard() + '</section><section class="ls-step" data-step="1" hidden>' +
+      '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🗣️</span><h2>Vorgespräch im Wortlaut</h2></div>' +
       '<p>Schreibe oder diktiere, was der Klient sagt, so wörtlich wie möglich und ohne Deutung. Daraus entstehen die Sätze, die im Skript wörtlich zurückgegeben werden (Utilisation).</p>' +
       '<label class="field"><b>Wortlaut</b><textarea id="lsText" rows="6" maxlength="4000" placeholder="z. B. „Ich bekomme abends den Kopf nicht aus. Ich möchte endlich wieder durchschlafen.“" ' + TA + '></textarea></label>' +
       '<div class="lab-set" style="margin-top:12px">' +
@@ -1702,6 +1778,7 @@ const Lab = (() => {
       '<div id="lsLive" style="margin-top:8px"></div>' +
       '<p class="lab-note" style="margin-top:12px">Während der Sitzung kannst du im Player unten Sätze des Klienten eintippen (Feld „Klient sagt“). Sie erscheinen hier mit Zeit und fließen in die Analyse ein. Alles bleibt nur in diesem Browser. Nach der Sitzung „Eingaben löschen“ drücken.</p>' +
       '<div class="lab-actions"><button type="button" class="btn btn-danger" id="lsReset">Eingaben löschen (neuer Klient)</button></div></div>' +
+      '</section><section class="ls-step" data-step="2" hidden>' +
       '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">🎬</span><h2>Medien wählen</h2></div>' +
       '<div class="ls-media" role="radiogroup" aria-label="Visual">' + START_VIS.map(id => { const v = VISUALS.find(x => x.id === id);
         return '<label class="ls-opt"><input type="radio" name="lsVis" value="' + id + '"><canvas width="240" height="135" data-prev="' + id + '" role="img" aria-label="Vorschau ' + esc(v.title) + '"></canvas><span>' + v.icon + ' ' + esc(v.title) + '</span></label>'; }).join("") + '</div>' +
@@ -1709,16 +1786,35 @@ const Lab = (() => {
       '<label class="field"><b>Klang</b><select id="lsSnd"><option value="binaural">Binaural-Verlauf (Kopfhörer)</option><option value="iso">Ton-Puls (ohne Kopfhörer)</option><option value="noise">Nur rosa Rauschen</option><option value="none">Ohne Klang</option></select></label>' +
       '<label class="field"><b>Ablauf</b><select id="lsPath"><option value="kurz">Kurz: Augenfixation, Utilisation, Rückholung</option><option value="std">Standard: + Körper-Scan</option><option value="tief">Tief: + Fraktionierung und Anker</option></select></label></div>' +
       '<label class="check" style="margin-top:10px"><input type="checkbox" id="lsVoice"> Gerätestimme liest vor</label></div>' +
+      '</section><section class="ls-step" data-step="3" hidden>' +
       '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">▶️</span><h2>Start</h2></div>' +
+      '<div class="lab-status" id="lsGate" style="margin-bottom:10px" aria-live="polite"></div>' +
       '<label class="check"><input type="checkbox" id="lsPrep"> Vorbereitung erledigt: Einverständnis, Ausschlüsse (Epilepsie, Psychose, akute Krise) geklärt, Sitzposition, Ausstieg jederzeit möglich</label>' +
       '<div class="lab-meta" id="lsEst" style="margin-top:10px"></div>' +
       '<div class="lab-actions"><button type="button" class="btn btn-primary" id="lsGo" disabled>▶ Sitzung starten</button></div>' +
       '<div class="lab-status" id="lsStatus" style="margin-top:12px" aria-live="polite">Das Skript beginnt direkt. Rückholung 1 bis 5 ist immer am Ende dabei.</div></div>' +
-      '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">💾</span><h2>Datensicherung und Umzug</h2></div>' +
+      '<details class="lab-card"><summary style="cursor:pointer;font-weight:700;min-height:44px;font-family:var(--serif)">💾 Datensicherung und Umzug</summary>' +
       '<p>Der Browser speichert alles pro Adresse. Bei einem Umzug auf eine neue Adresse gehen deine Daten nicht automatisch mit. Exportiere hier eine Sicherung und importiere sie auf der neuen Adresse. Audios sind nicht enthalten, importiere sie dort erneut aus deinen Originalen.</p>' +
       '<label class="check"><input type="checkbox" id="bkClients"> Klientendaten einschließen (Protokolle, Live-Eingaben). Die Datei ist dann nicht verschlüsselt, sicher aufbewahren.</label>' +
       '<div class="lab-actions"><button type="button" class="btn btn-primary" id="bkExport">Sicherung herunterladen</button><button type="button" class="btn" id="bkPick">Sicherung importieren</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>' +
-      '<div class="lab-status" id="bkStatus" style="margin-top:12px" aria-live="polite">Noch keine Sicherung erstellt.</div></div>';
+      '<div class="lab-status" id="bkStatus" style="margin-top:12px" aria-live="polite">Noch keine Sicherung erstellt.</div></details></section>' +
+      '<div class="ls-nav"><button type="button" class="btn" id="lsBack">← Zurück</button><button type="button" class="btn btn-primary" id="lsNext">Weiter →</button></div>';
+  }
+  function stepNav(){
+    return '<ol class="ls-steps" aria-label="Schritte">' + ["1 Vorgeschichte","2 Wortlaut","3 Medien","4 Start"].map((x, i) => '<li style="display:contents"><button type="button" data-go="' + i + '">' + x + '</button></li>').join("") + '</ol>';
+  }
+  function onboardCard(){
+    return '<div class="lab-card"><div class="lab-h"><span class="lab-ic" aria-hidden="true">📋</span><h2>Vorgeschichte (Onboarding)</h2></div>' +
+      '<p>Lade den ausgefüllten Onboarding-Fragebogen hoch (.txt, .md oder .json) oder fülle die Felder hier aus. Die Vorlage schickst du vorher an den Klienten. Bitte einen Alias statt Klarnamen verwenden.</p>' +
+      '<div class="lab-actions"><button type="button" class="btn btn-primary" id="obPick">Fragebogen hochladen</button><button type="button" class="btn" id="obTpl">Vorlage herunterladen</button><input type="file" id="obFile" accept=".txt,.md,.json,text/plain,application/json" hidden></div>' +
+      '<div class="lab-set" style="margin-top:12px">' +
+      '<label class="field"><b>Alias</b><input type="text" id="obAlias" maxlength="40" ' + TI + '></label>' +
+      '<label class="field"><b>Anliegen</b><select id="obAnl"><option value="">bitte wählen</option>' + Object.keys(ANL).map(k => '<option value="' + k + '">' + ANL[k][0] + '</option>').join("") + '</select></label>' +
+      '<label class="field"><b>Erfahrung mit Hypnose</b><select id="obErf"><option value="">bitte wählen</option><option value="keine">keine</option><option value="etwas">etwas</option><option value="viel">viel</option></select></label></div>' +
+      '<fieldset class="ls-ex"><legend>Ausschlusskriterien (alles Zutreffende ankreuzen)</legend>' +
+      EX.map(e => '<label class="check"><input type="checkbox" data-ex="' + e[0] + '"> ' + esc(e[1]) + '</label>').join("") + '</fieldset>' +
+      '<div class="lab-status" id="obResult" aria-live="polite">Noch kein Fragebogen.</div>' +
+      '<p class="lab-note" style="margin-top:12px">Dieses Tool stellt keine Diagnose und ersetzt keine Behandlung. Medizinische oder psychische Erkrankungen gehören in ärztliche oder psychotherapeutische Behandlung. Bei Ausschlusskriterien sperrt das Tool den Start oder begrenzt den Ablauf.</p></div>';
   }
 
   function paneSessions(){
@@ -1968,9 +2064,29 @@ const Lab = (() => {
     $("#lsLive").innerHTML = LIVE.live.length ? '<b style="font-size:.86rem">Live-Sätze aus der Sitzung</b>' + LIVE.live.map(l => '<div class="ls-line"><time>' + esc(l.t) + '</time>' + esc(l.s) + '</div>').join("") : "";
     lsEst();
   }
+  function lsGate(){
+    const g = lsScreen(), el = $("#lsGate"), go = $("#lsGo"); if (!el) return;
+    let msg = "Screening: keine Ausschlusskriterien markiert, alle Abläufe möglich.", bad = false;
+    if (g.hard.length){ bad = true; msg = "Start gesperrt: " + g.hard.map(e => e[1]).join("; ") + ". Bitte keine Sitzung durchführen, sondern ärztliche oder psychotherapeutische Abklärung empfehlen."; }
+    else if (g.soft.length) msg = "Vorsicht: " + g.soft.map(e => e[1]).join("; ") + ". Nur der kurze Ablauf ist freigegeben, vorher ärztlich abklären.";
+    if (!bad && !LIVE.anliegen) msg += " Hinweis: Im Schritt 1 ist noch kein Anliegen gewählt.";
+    el.textContent = msg; el.style.color = bad ? "#a4443b" : "";
+    go.disabled = !LIVE.prepOk || bad;
+    Array.from($("#lsPath").options).forEach(o => { o.disabled = g.limit === null || RANK[o.value] > RANK[g.limit]; });
+    if (g.limit !== null && RANK[LIVE.path] > RANK[g.limit]){ LIVE.path = g.limit; $("#lsPath").value = g.limit; saveLive(); }
+  }
   function lsEst(){
     const b = buildLive(), segs = b.scripts.flatMap(id => SCRIPT[id].segs.map(x => ({ t:x[0], pause:x[1] })));
+    lsGate();
     $("#lsEst").textContent = "Ablauf: " + b.scripts.map(id => SCRIPT[id].title).join(" → ") + " · ca. " + Math.round(estTotal(segs, S.rate) / 60) + " Min" + (b.hasUtil ? "" : " · noch keine Utilisation (Ziel, Ort, Ankerwort oder Sätze ergänzen)");
+  }
+  function lsStep(n){
+    n = Math.max(0, Math.min(3, n | 0)); LIVE.step = n; saveLive();
+    root.querySelectorAll(".ls-step").forEach(x => { x.hidden = +x.dataset.step !== n; });
+    root.querySelectorAll("[data-go]").forEach(b => { if (+b.dataset.go === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    $("#lsBack").hidden = n === 0; $("#lsNext").hidden = n === 3;
+    if (n === 3) lsEst(); else lsGate();
+    try{ root.scrollIntoView({ block: "start" }); }catch(e){}
   }
   async function wireStart(){
     const bind = (id, key, lim) => { const e = $("#" + id); e.value = LIVE[key]; e.addEventListener("input", () => { LIVE[key] = e.value; saveLive(); clearTimeout(lsTimer); lsTimer = setTimeout(lsRefresh, 350); }); };
@@ -1981,10 +2097,10 @@ const Lab = (() => {
     $("#lsSnd").addEventListener("change", e => { LIVE.snd = e.target.value; saveLive(); });
     $("#lsPath").addEventListener("change", e => { LIVE.path = e.target.value; saveLive(); lsEst(); });
     $("#lsVoice").checked = S.voice !== false; $("#lsVoice").addEventListener("change", e => { S.voice = e.target.checked; saveS(); });
-    $("#lsPrep").checked = !!LIVE.prepOk; $("#lsGo").disabled = !LIVE.prepOk;
-    $("#lsPrep").addEventListener("change", e => { LIVE.prepOk = e.target.checked; $("#lsGo").disabled = !e.target.checked; saveLive(); });
+    $("#lsPrep").checked = !!LIVE.prepOk;
+    $("#lsPrep").addEventListener("change", e => { LIVE.prepOk = e.target.checked; saveLive(); lsGate(); });
     $("#lsGo").addEventListener("click", () => {
-      if (!LIVE.prepOk) return;
+      if (!LIVE.prepOk || lsScreen().hard.length) return;
       if (Player.isOpen()) Player.close();
       if (Engine.isRunning()) labStop(0.2);
       const b = buildLive(), segs = buildSegs({ scripts: b.scripts }), L = S.lab;
@@ -2003,12 +2119,60 @@ const Lab = (() => {
     $("#lsReset").addEventListener("click", e => {
       const b = e.target;
       if (!b.dataset.arm){ b.dataset.arm = "1"; b.textContent = "Wirklich löschen? Nochmal klicken"; setTimeout(() => { if (b.isConnected){ delete b.dataset.arm; b.textContent = "Eingaben löschen (neuer Klient)"; } }, 4000); return; }
-      LIVE.text = ""; LIVE.goal = ""; LIVE.place = ""; LIVE.anchor = ""; LIVE.sel = []; LIVE.live = []; LIVE.prepOk = false; saveLive();
+      LIVE.text = ""; LIVE.goal = ""; LIVE.place = ""; LIVE.anchor = ""; LIVE.sel = []; LIVE.live = []; LIVE.prepOk = false; LIVE.alias = ""; LIVE.anliegen = ""; LIVE.erf = ""; LIVE.excl = []; LIVE.step = 0; saveLive();
+      $("#obAlias").value = ""; $("#obAnl").value = ""; $("#obErf").value = ""; root.querySelectorAll("[data-ex]").forEach(c => { c.checked = false; }); lsStep(0);
       ["lsText","lsGoal","lsPlace","lsAnchor"].forEach(id => { $("#" + id).value = ""; });
-      $("#lsPrep").checked = false; $("#lsGo").disabled = true;
+      $("#lsPrep").checked = false;
       delete b.dataset.arm; b.textContent = "Eingaben löschen (neuer Klient)"; lsRefresh();
       $("#lsStatus").textContent = "Alle Eingaben gelöscht.";
     });
+    // Wizard
+    root.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => lsStep(+b.dataset.go)));
+    $("#lsBack").addEventListener("click", () => lsStep(LIVE.step - 1));
+    $("#lsNext").addEventListener("click", () => lsStep(LIVE.step + 1));
+    // Onboarding
+    const applyRec = () => {
+      const r = ANL[LIVE.anliegen]; if (!r) return; const lim = lsScreen().limit, rec = r[1];
+      LIVE.path = lim !== null && RANK[rec.path] > RANK[lim] ? lim : rec.path; LIVE.vis = rec.vis; LIVE.snd = rec.snd;
+      $("#lsPath").value = LIVE.path; $("#lsSnd").value = LIVE.snd; const rv = root.querySelector('input[name="lsVis"][value="' + LIVE.vis + '"]'); if (rv) rv.checked = true;
+      saveLive();
+    };
+    const obSummary = () => {
+      const g = lsScreen(), a = ANL[LIVE.anliegen];
+      $("#obResult").textContent = (LIVE.alias ? "Alias: " + LIVE.alias + ". " : "") + (a ? "Anliegen: " + a[0] + ". Empfehlung für Ablauf, Visual und Klang ist gesetzt (in Schritt 3 änderbar). " : "Noch kein Anliegen gewählt. ") +
+        (g.hard.length ? "Start gesperrt wegen Ausschlusskriterium." : g.soft.length ? "Nur kurzer Ablauf freigegeben." : "Keine Ausschlusskriterien markiert.");
+      $("#obResult").style.color = g.hard.length ? "#a4443b" : "";
+    };
+    $("#obAlias").value = LIVE.alias; $("#obAnl").value = LIVE.anliegen; $("#obErf").value = LIVE.erf;
+    root.querySelectorAll("[data-ex]").forEach(c => { c.checked = LIVE.excl.includes(c.dataset.ex); c.addEventListener("change", () => {
+      LIVE.excl = Array.from(root.querySelectorAll("[data-ex]")).filter(x => x.checked).map(x => x.dataset.ex); saveLive(); applyRec(); lsGate(); obSummary(); }); });
+    $("#obAlias").addEventListener("input", e => { LIVE.alias = e.target.value; saveLive(); });
+    $("#obAnl").addEventListener("change", e => { LIVE.anliegen = e.target.value; saveLive(); applyRec(); lsGate(); lsEst(); obSummary(); });
+    $("#obErf").addEventListener("change", e => { LIVE.erf = e.target.value; saveLive(); });
+    $("#obTpl").addEventListener("click", () => {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ONB_TPL], { type: "text/plain;charset=utf-8" })); a.download = "onboarding-fragebogen-vorlage.txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    $("#obPick").addEventListener("click", () => $("#obFile").click());
+    $("#obFile").addEventListener("change", async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+      try{
+        if (f.size > 200 * 1024) throw new Error("Datei größer als 200 KB");
+        const r = parseOnboarding(await decodeText(f)), got = [];
+        if (r.alias){ LIVE.alias = r.alias.slice(0, 40); $("#obAlias").value = LIVE.alias; got.push("Alias"); }
+        if (r.anliegen){ LIVE.anliegen = r.anliegen; $("#obAnl").value = r.anliegen; got.push("Anliegen"); }
+        if (r.erf){ LIVE.erf = r.erf; $("#obErf").value = r.erf; got.push("Erfahrung"); }
+        if (r.ziel){ LIVE.goal = r.ziel.slice(0, 160); $("#lsGoal").value = LIVE.goal; got.push("Ziel"); }
+        if (r.ort){ LIVE.place = r.ort.slice(0, 100); $("#lsPlace").value = LIVE.place; got.push("Ort"); }
+        if (r.anker){ LIVE.anchor = r.anker.slice(0, 40); $("#lsAnchor").value = LIVE.anchor; got.push("Ankerwort"); }
+        if (r.wortlaut){ LIVE.text = r.wortlaut.slice(0, 4000); $("#lsText").value = LIVE.text; got.push("Wortlaut"); }
+        if (r.exOk){ LIVE.excl = r.excl; root.querySelectorAll("[data-ex]").forEach(c => { c.checked = LIVE.excl.includes(c.dataset.ex); }); got.push("Ausschluss"); }
+        saveLive(); applyRec(); lsRefresh(); obSummary();
+        $("#obResult").textContent = "Gelesen: " + (got.join(", ") || "nichts erkannt") + ". " + $("#obResult").textContent + (r.exOk ? "" : " Ausschluss-Zeile fehlt, bitte Kästchen selbst prüfen.");
+      }catch(err){ $("#obResult").textContent = "Fragebogen nicht lesbar: " + (err && err.message || "Fehler"); }
+    });
+    obSummary();
+    lsStep(LIVE.step || 0);
     lsRefresh();
     const BK_BASE = ["pho_lab_v1", "pho_custom_scripts_v1", "pho_prep_v1"], BK_CLI = ["pho_clients_v1", "pho_live_v1", "pho_impromptu_v1", "pho_checklist_v1"];
     $("#bkExport").addEventListener("click", () => {

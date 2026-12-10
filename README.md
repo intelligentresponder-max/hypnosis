@@ -88,6 +88,13 @@ Karte oben im Impromptu-Modus, mehrere Klienten, automatisch gespeichert (nur lo
 - **Daten:** nur im Browser (`pho_live_v1`), nach der Sitzung löschen. Die Webador-Seite enthält keine Klientendaten.
 - **Alternativen geprüft:** Formular in Webador (verworfen: Daten bei Drittanbieter, keine Logik), Tool in Webador einbetten (verworfen: getrennter Browser-Speicher), KI-Auswertung des Wortlauts (verworfen: Daten würden den Browser verlassen).
 
+## Einfache Ansicht: eine Maske nach der anderen (neu 10.12.2026)
+Standard ist jetzt die einfache Ansicht „Live-Sitzung“ mit vier Masken: **1 Onboarding** (Fragebogen hochladen), **2 Wortlaut**, **3 Medien**, **4 Start**. Der Knopf „Alle Funktionen“ oben schaltet die volle Oberfläche (Tabs, Modi) wieder ein, „Einfache Ansicht“ zurück.
+
+**Onboarding-Fragebogen:** Vorlage über „Vorlage laden“. Format `Schlüssel: Wert` pro Zeile (`#` = Kommentar, JSON ebenfalls möglich): Alias, Anliegen, Ziel, Ort, Ankerwort, Erfahrung, Ausschluss, Wortlaut (mehrzeilig). Upload als .txt, .md oder .json. Alles bleibt im Browser dieses Geräts.
+
+**Screening (Hinweis, keine Diagnose, keine Behandlung):** Harte Ausschlüsse (Epilepsie, Psychose, akute Krise, Substanzeinfluss, minderjährig) sperren den Start. Weiche (Trauma, Herz-Kreislauf, unklare Angabe) erlauben nur den kurzen Ablauf. Sonst ist der tiefe Ablauf frei. Das Anliegen (Ruhe, Schlaf, Fokus, Selbstbild, Gewohnheit) setzt Empfehlung für Ablauf, Visual und Klang, in Maske 3 änderbar. Die Verantwortung für Indikation und Abklärung liegt bei der durchführenden Person.
+
 ## Umzug (Stand 10.12.2026)
 Plan, Prüffragen und Ablauf ohne Ausfallzeit: `docs/umzug.md`. Datensicherung: Live-Start → „Datensicherung und Umzug“.
 

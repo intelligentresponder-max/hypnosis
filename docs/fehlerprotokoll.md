@@ -35,5 +35,13 @@ Jeder einmal gemachte Fehler kommt hier rein, mit Ursache und Gegenmaßnahme.
 | 12 | Test „7 Textkarten“ schlug nach neuem Skript fehl | Re-Orientierung ist ein 8. Skript | Erwartung angepasst | Zählende Tests bei neuen Inhalten mitziehen |
 | 13 | Risiko Umzug: Daten bleiben an der alten Adresse zurück | Browser-Speicher gilt pro Adresse | Export/Import als Datei, nur Schlüssel mit Präfix `pho_` erlaubt | Jede Browser-Speicher-App braucht von Anfang an eine Sicherung |
 
+## 2026-12-10 · Einfache Ansicht
+
+| # | Fehler | Ursache | Fix | Gegenmaßnahme |
+|---|--------|---------|-----|---------------|
+| 14 | Backup-Test fand `#bkClients` nicht | Karte liegt jetzt in eingeklapptem `<details>` | Test öffnet zuerst die Zusammenfassung | Tests nach UI-Umbau auf verschachtelte/ausgeblendete Elemente prüfen |
+| 15 | „Weiter“ blieb nach dem letzten Schritt sichtbar | `visibility` per Inline-Style wird von der Button-Transition verzögert | `hidden`-Attribut statt `visibility` | Zum Ein-/Ausblenden `hidden` nutzen, nicht animierte Eigenschaften |
+| 16 | Screening wirkte erst in Maske 4, in Maske 3 waren gesperrte Abläufe noch wählbar | `lsGate()` lief nur beim Aufbau der letzten Maske | `lsGate()` bei jedem Maskenwechsel | Sicherheitsprüfungen an jeder Stelle ausführen, an der die Auswahl möglich ist |
+
 ## Alternativen geprüft
 Siehe README, Abschnitt „Alternativen geprüft (Sessions-Modus)“.
