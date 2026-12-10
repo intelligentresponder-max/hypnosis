@@ -56,6 +56,9 @@ Vier Bereiche, alles lokal im Browser, keine Audiodateien im Repo:
 - Englische Fassung der Skripte fehlt.
 - Kein Test auf einem echten iPhone/Android-Gerät mit Kopfhörern: bitte einmal anhören.
 
+## Vorbereitung (Impromptu-Modus, neu 10.12.2026)
+Einklappbare Checkliste über dem Klient-Protokoll: Raum und Rahmen, Tool und Material, Vorgespräch (Ausschluss, Handzeichen, Ziel), Sicherheit (Wake-Up, Notfallplan, Nachgespräch) und ein Zeitplan als Richtwert (ca. 45–60 Min). Haken lokal in `pho_prep_v1`, mit „Haken zurücksetzen“ für den nächsten Termin. Die Seite ist eine einzelne Datei: Nach dem Laden läuft sie auch bei Verbindungsabbruch weiter, solange sie nicht neu geladen wird.
+
 ## Klient-Protokoll (Impromptu-Modus, neu 10.12.2026)
 Karte oben im Impromptu-Modus, mehrere Klienten, automatisch gespeichert (nur lokal, `pho_clients_v1`):
 - Alias statt Klarname, Datum, Ziel; Sicherheits-Checks (Zustimmung, Ausschlusskriterien, sicher sitzend)

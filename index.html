@@ -279,6 +279,16 @@ body[data-mode="sessions"] .bar{justify-content:space-between}
 .pr-ctrl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(247,244,238,.8)}
 .pr-ctrl input[type=range]{accent-color:#D4A574;width:120px}
 @media (max-width:520px){.pl-ctrl input[type=range]{width:78px}.pl-time{margin-left:0;width:100%}}
+#prep{display:none;margin-bottom:14px}
+body[data-mode="impromptu"] #prep{display:block}
+#prep summary{cursor:pointer;font-family:var(--serif);font-weight:700;font-size:1.06rem;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+#prep summary::-webkit-details-marker{display:none}
+#prep summary:focus-visible{outline:3px solid var(--gold-deep);outline-offset:2px;border-radius:8px}
+#prep h3{font-family:var(--sans);font-size:.92rem;margin:16px 0 2px}
+#prep .pcount{font-family:var(--mono);font-size:.72rem;color:var(--gold-deep);margin-left:auto;font-weight:400}
+#prep table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
+#prep td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+#prep td:last-child{white-space:nowrap;text-align:right;font-family:var(--mono);font-size:.78rem;color:var(--ink-soft)}
 #client{display:none;margin-bottom:18px}
 body[data-mode="impromptu"] #client{display:block}
 #client h3{font-family:var(--sans);color:var(--ink)}
@@ -322,6 +332,7 @@ body[data-mode="impromptu"] #client{display:block}
 </header>
 
 <main class="container">
+  <details id="prep" class="lab-card" open></details>
   <section id="client" aria-label="Klient-Protokoll"></section>
   <div class="phases" id="phases"></div>
   <section id="lab" hidden aria-label="Sessions: Audio, Visual und Text-Induktionen"></section>
@@ -1890,6 +1901,67 @@ function init(){
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 
+</script>
+<script>
+/* ============================================================
+   VORBEREITUNG (nur Impromptu-Modus) — Checkliste vor dem Termin
+   Lokal gespeichert (pho_prep_v1), eigenes Zurücksetzen.
+   ============================================================ */
+(function(){
+"use strict";
+const KEY = "pho_prep_v1";
+const GROUPS = [
+  ["🏠 Raum und Rahmen", [
+    ["r1", "Ruhiger Raum, Handy stumm, Tür-Hinweis „bitte nicht stören“"],
+    ["r2", "Stuhl mit Rückenlehne, Kopf und Schultern lassen sich stützen"],
+    ["r3", "Wasser für danach bereit, Licht gedimmt, aber nicht dunkel"]]],
+  ["💻 Tool und Material", [
+    ["t1", "Seite im Impromptu-Modus offen, Akku voll oder Ladegerät dran, Bildschirm-Abschaltung aus"],
+    ["t2", "Klient mit Alias angelegt, Ruhe-Skala 0–10 erklärt und „vorher“ eingetragen"],
+    ["t3", "Set-Up- und Wake-Up-Skript einmal laut durchgelesen"]]],
+  ["🗣️ Vorgespräch klären", [
+    ["v1", "Ausschluss abgefragt: Epilepsie, akute Krise, Alkohol/Drogen, gleich Auto fahren"],
+    ["v2", "Erwartungen, Ängste und Mythen („Kontrollverlust“) besprochen, Zustimmung eingeholt"],
+    ["v3", "Handzeichen vereinbart: Hand heben = sofort aufwachen, jederzeit"],
+    ["v4", "Ziel in einem Satz, positiv formuliert („mehr Ruhe“, nicht „weniger Nervosität“)"]]],
+  ["🛟 Sicherheit", [
+    ["s1", "Wake-Up (1 bis 5) griffbereit, alle Phänomene vor dem Aufwachen ausdrücklich auflösen"],
+    ["s2", "Plan bei Unwohlsein oder Panik: ruhig sprechen, sofort Wake-Up, Wasser, im Notfall 112"],
+    ["s3", "Nach der Sitzung 10 Minuten Nachgespräch, nicht sofort Auto fahren lassen"]]]
+];
+const ALL = GROUPS.flatMap(g => g[1].map(i => i[0]));
+const PLAN = [["Vorgespräch", "10–15 Min"], ["Set-Up (Tests)", "5–10 Min"], ["Induktion", "2–5 Min"], ["Vertiefung und Suggestion", "10–15 Min"], ["Wake-Up", "ca. 3 Min"], ["Nachgespräch, Ruhe nachher eintragen", "10 Min"]];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+let st = load();
+function done(){ return ALL.filter(id => st[id]).length; }
+function render(){
+  const root = document.getElementById("prep"); if (!root) return;
+  const wasOpen = root.hasAttribute("open");
+  root.innerHTML = '<summary><span aria-hidden="true">📋</span> Vorbereitung für heute <span class="pcount" id="pCount">' + done() + " / " + ALL.length + '</span></summary>' +
+    '<p class="lab-note" style="margin-top:6px">Eine halbe Stunde vor dem Termin durchgehen. Die Haken bleiben nur auf diesem Gerät gespeichert.</p>' +
+    GROUPS.map(g => '<h3>' + g[0] + '</h3>' + g[1].map(i => '<label class="check"><input type="checkbox" data-p="' + i[0] + '"' + (st[i[0]] ? " checked" : "") + '> ' + esc(i[1]) + '</label>').join("")).join("") +
+    '<h3>⏱️ Zeitplan (Richtwert, ca. 45–60 Min)</h3><table>' + PLAN.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + r[1] + '</td></tr>').join("") + '</table>' +
+    '<div class="lab-actions"><button type="button" class="btn" id="pReset">Haken zurücksetzen</button></div>';
+  if (!wasOpen) root.removeAttribute("open");
+}
+function init(){
+  const root = document.getElementById("prep"); if (!root) return;
+  render();
+  root.addEventListener("change", e => {
+    const id = e.target.getAttribute && e.target.getAttribute("data-p"); if (!id) return;
+    st[id] = e.target.checked; save(st);
+    const c = document.getElementById("pCount"); if (c) c.textContent = done() + " / " + ALL.length;
+  });
+  root.addEventListener("click", e => {
+    if (e.target.id !== "pReset") return;
+    if (!e.target.dataset.arm){ e.target.dataset.arm = "1"; e.target.textContent = "Wirklich? Nochmal klicken"; setTimeout(() => { if (e.target) { delete e.target.dataset.arm; e.target.textContent = "Haken zurücksetzen"; } }, 4000); return; }
+    st = {}; save(st); render();
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
 </script>
 </body>
 </html>
