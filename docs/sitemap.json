@@ -1,0 +1,231 @@
+{
+  "modi": [
+    {
+      "id": "session",
+      "titel": "Professional Hypnosis Online",
+      "beschreibung": "7 Phasen · vom Sicherheits-Setup bis zur sicheren Ausleitung"
+    },
+    {
+      "id": "impromptu",
+      "titel": "Impromptu-Hypnose",
+      "beschreibung": "6 Stufen · vom Vorgespräch bis zum sicheren Aufwachen"
+    },
+    {
+      "id": "sessions",
+      "titel": "Sessions",
+      "beschreibung": "4 fertige Sessions · 7 Text-Induktionen · Audio-Labor · Visuals"
+    }
+  ],
+  "tabs": [
+    {
+      "id": "start",
+      "titel": "🎯 Live-Start"
+    },
+    {
+      "id": "sessions",
+      "titel": "🎧 Sessions"
+    },
+    {
+      "id": "text",
+      "titel": "📝 Text-Induktionen"
+    },
+    {
+      "id": "audio",
+      "titel": "🎚️ Audio-Labor"
+    },
+    {
+      "id": "visual",
+      "titel": "🌀 Visuals"
+    }
+  ],
+  "skripte": [
+    {
+      "id": "augen",
+      "titel": "Augenfixation",
+      "meta": "Kurz-Induktion · Lidschwere"
+    },
+    {
+      "id": "koerper",
+      "titel": "Körper-Scan",
+      "meta": "Progressive Entspannung · Fuß bis Gesicht"
+    },
+    {
+      "id": "atem",
+      "titel": "Atem-Anker · Vagus-Atmung",
+      "meta": "Beta → Alpha · Rhythmus 4 : 6"
+    },
+    {
+      "id": "frakt",
+      "titel": "Fraktionierung",
+      "meta": "Vertiefung · Augen auf, Augen zu"
+    },
+    {
+      "id": "anker",
+      "titel": "Anker-Kalibrierung",
+      "meta": "Klassische Konditionierung · messbar"
+    },
+    {
+      "id": "sicher",
+      "titel": "Sicherheitssatz zu Beginn",
+      "meta": "Handzeichen · gehört an jeden Anfang"
+    },
+    {
+      "id": "casting",
+      "titel": "Casting-Auftritt · Sneaks4Seek",
+      "meta": "Impromptu · Kamera-Ruhe · Stand und Präsenz · ca. 4 Min"
+    },
+    {
+      "id": "reorient",
+      "titel": "Sanfte Re-Orientierung",
+      "meta": "Sicherheits-Fallback · nicht vertiefen"
+    },
+    {
+      "id": "rueck",
+      "titel": "Rückholung · 1 bis 5",
+      "meta": "Wake-Up · gehört an jedes Ende"
+    },
+    {
+      "id": "schlaf",
+      "titel": "Einschlaf-Übergang",
+      "meta": "Nur zum Einschlafen · ohne Rückholung"
+    }
+  ],
+  "visuals": [
+    {
+      "id": "spiral",
+      "titel": "Spirale"
+    },
+    {
+      "id": "rings",
+      "titel": "Ringe"
+    },
+    {
+      "id": "breath",
+      "titel": "Atemkreis"
+    },
+    {
+      "id": "point",
+      "titel": "Fixpunkt"
+    },
+    {
+      "id": "pendel",
+      "titel": "Pendel"
+    },
+    {
+      "id": "spiralslow",
+      "titel": "Spirale langsam"
+    },
+    {
+      "id": "spiralfast",
+      "titel": "Spirale schnell"
+    },
+    {
+      "id": "drift",
+      "titel": "Drift"
+    }
+  ],
+  "anliegen": [
+    {
+      "id": "ruhe",
+      "titel": "Ruhe und Stress-Reset",
+      "pfad": "std"
+    },
+    {
+      "id": "schlaf",
+      "titel": "Einschlafen",
+      "pfad": "std"
+    },
+    {
+      "id": "fokus",
+      "titel": "Fokus und Leistung",
+      "pfad": "kurz"
+    },
+    {
+      "id": "selbst",
+      "titel": "Selbstvertrauen",
+      "pfad": "std"
+    },
+    {
+      "id": "gewohnheit",
+      "titel": "Gewohnheit ändern",
+      "pfad": "std"
+    },
+    {
+      "id": "ruhe1",
+      "titel": "Erste Sitzung: nur Ruhe",
+      "pfad": "std"
+    },
+    {
+      "id": "casting",
+      "titel": "Casting Schuhmodel (Sneaks4Seek)",
+      "pfad": "kurz"
+    },
+    {
+      "id": "anderes",
+      "titel": "Anderes Anliegen",
+      "pfad": "std"
+    }
+  ],
+  "ausschluesse": [
+    {
+      "id": "epilepsie",
+      "text": "Epilepsie oder Anfallsleiden",
+      "stufe": "hard"
+    },
+    {
+      "id": "psychose",
+      "text": "Psychose oder Schizophrenie (aktuell oder früher)",
+      "stufe": "hard"
+    },
+    {
+      "id": "krise",
+      "text": "Akute Krise oder Suizidgedanken",
+      "stufe": "hard"
+    },
+    {
+      "id": "einfluss",
+      "text": "Unter Einfluss von Alkohol, Drogen oder stark sedierenden Medikamenten",
+      "stufe": "hard"
+    },
+    {
+      "id": "minder",
+      "text": "Unter 18 Jahre",
+      "stufe": "hard"
+    },
+    {
+      "id": "trauma",
+      "text": "Traumafolgestörung oder laufende Psychotherapie",
+      "stufe": "soft"
+    },
+    {
+      "id": "herz",
+      "text": "Schwere Herz-Kreislauf-Erkrankung",
+      "stufe": "soft"
+    },
+    {
+      "id": "unklar",
+      "text": "Angabe im Fragebogen unklar, bitte klären",
+      "stufe": "soft"
+    }
+  ],
+  "speicherschluessel": [
+    "pho_checklist_v1",
+    "pho_clients_v1",
+    "pho_custom_scripts_v1",
+    "pho_impromptu_v1",
+    "pho_lab_tab",
+    "pho_lab_v1",
+    "pho_live_v1",
+    "pho_media_v1",
+    "pho_mode",
+    "pho_prep_v1",
+    "pho_sessions_v1",
+    "pho_simple_v1"
+  ],
+  "masken": [
+    "1 Onboarding",
+    "2 Wortlaut",
+    "3 Medien",
+    "4 Start"
+  ]
+}

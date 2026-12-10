@@ -1,0 +1,23 @@
+name: docs
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "scripts/gen_docs.py"]
+permissions:
+  contents: write
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sitemap erzeugen
+        run: python3 scripts/gen_docs.py
+      - name: Änderungen committen
+        run: |
+          if [ -n "$(git status --porcelain docs)" ]; then
+            git config user.name "doku-agent"
+            git config user.email "doku-agent@users.noreply.github.com"
+            git add docs
+            git commit -m "docs: Sitemap automatisch aktualisiert"
+            git push
+          fi

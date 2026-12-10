@@ -6,3 +6,6 @@ wrangler.jsonc
 .assetsignore
 node_modules
 *.md
+scripts
+CLAUDE.md
+.claude
